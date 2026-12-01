@@ -40,7 +40,7 @@ def run(c):
         assert 'score' not in json.dumps(done)
         code,v=create(client_key=key+'-failure');ids.append(v['id']);wid=v['id'];path='/api/walkthroughs/'+str(wid);turn=path+'/turns';base={**base,'client_key':key+'-retry'}
         for settings in [{'walk_raw':'bad json'},{'walk_response':{'response':'最终答案是2','summary':'结果','improvements':['检查']}},{'walk_response':{'response':'检查[999]','summary':'结果','improvements':['检查']}}]:
-            c.control(**settings);code,stream=req(turn,base);assert code==200 and 'event: error' in stream;v=req(path)[1];assert v['stage']=='read' and v['version']==1 and not v['active'];assert v['turns'][0]['status']=='failed'
+            c.control(**settings);code,stream=req(turn,base);assert code==200 and 'event: error' in stream and '最终答案是2' not in stream;v=req(path)[1];assert v['stage']=='read' and v['version']==1 and not v['active'];assert v['turns'][0]['status']=='failed'
         c.control(statuses=[503,200]);assert 'event: done' in req(turn,base)[1] and gate()['calls']==2
         c.control(hold_walk=True);base={**base,'expected_version':2,'client_key':key+'-hold'}
         with ThreadPoolExecutor(max_workers=1) as pool:
