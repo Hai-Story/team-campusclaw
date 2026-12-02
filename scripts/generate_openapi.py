@@ -4,8 +4,8 @@ import argparse,json,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def generate():
- paths={};documented=set()
- for file in (ROOT/'backend').rglob('*.go'):
+ paths={};documented=set();go_files=sorted((ROOT/'backend').rglob('*.go'))
+ for file in go_files:
   if file.name.endswith('_test.go'):continue
   for line in file.read_text().splitlines():
    if '// @api ' not in line:continue
@@ -25,7 +25,7 @@ def generate():
    if v.get('request'):op['requestBody']={'required':True,'content':{v.get('requestMedia','application/json'):{'schema':v['request']}}}
    paths.setdefault(path,{})[method.lower()]=op
  routes=set()
- for file in (ROOT/'backend').rglob('*.go'):
+ for file in go_files:
   if not file.name.endswith('_test.go'):routes.update(re.findall(r'mux.HandleFunc\("(GET|POST|PUT|DELETE) ([^" ]+)"',file.read_text()))
  routes.update({('GET','/health'),('GET','/live')})
  if routes!=documented:raise SystemExit(f'Route/documentation drift: missing={routes-documented}, extra={documented-routes}')
