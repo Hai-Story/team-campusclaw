@@ -41,13 +41,13 @@ jobs:
         run: |
           make image
           mkdir -p output/ci
-          for service in api web mcp; do
+          for service in api web mcp observe; do
             image="campusclaw-team-$service:$APP_VERSION"
             revision=$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")
             test "$revision" = "$GITHUB_SHA"
             docker image inspect -f '{{json .Id}} {{json .RepoTags}} {{json .Config.Labels}}' "$image"
           done | tee output/ci/images.txt
-          docker save "campusclaw-team-api:$APP_VERSION" "campusclaw-team-web:$APP_VERSION" "campusclaw-team-mcp:$APP_VERSION" | gzip > output/ci/images.tar.gz
+          docker save "campusclaw-team-api:$APP_VERSION" "campusclaw-team-web:$APP_VERSION" "campusclaw-team-mcp:$APP_VERSION" "campusclaw-team-observe:$APP_VERSION" | gzip > output/ci/images.tar.gz
           cd output/ci
           sha256sum images.tar.gz > images.tar.gz.sha256
       - uses: actions/upload-artifact@v4

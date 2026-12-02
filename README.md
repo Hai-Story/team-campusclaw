@@ -120,6 +120,16 @@ COMPOSE_ENV_FILES=.env.test make check-security
 
 运行接口文档：<http://127.0.0.1:18080/swagger/index.html>，OpenAPI原文在同目录`openapi.json`。`/live`检查进程，`/health`聚合数据库、向量库及MCP服务就绪，不发起计费生成。
 
+## 运行观测
+
+按隔离演示步骤生成全新配置后，可选启动运维面板：
+
+```bash
+docker compose --env-file .env.test --profile test --profile observe up --build -d --wait
+```
+
+部署负责人在运行主机打开 <http://127.0.0.1:19090>。面板显示解题引导、作业批改、错题讲解三条曲线、各技能错误率、近 5 分钟接口 P95 及待批改任务数。15 秒一次就绪采样，连续三次失败后在面板产生告警；先检查 `/health` 和最近日志，再按部署方案恢复。面板与聚合接口只供本机运维使用，指标不含用户、班级、题面或报文内容。运行证据见[观测与告警](reports/observe-alert.md)。
+
 ## 小组分工
 
 | 姓名 | 分工 | 主要职责 |

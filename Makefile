@@ -13,6 +13,7 @@ check-frontend:
 	node --experimental-strip-types --test frontend/tests/*.test.mjs
 
 check: check-go check-frontend
+	python3 -m unittest discover -s deploy/observe -q
 	openspec validate --changes --strict
 	python3 scripts/generate_openapi.py --check
 	git diff --check
@@ -24,7 +25,7 @@ check-security:
 	python3 apitest/security_precheck.py
 
 image:
-	APP_VERSION="$${APP_VERSION:-$$(git rev-parse HEAD)}" docker compose build api web mcp-demo
+	APP_VERSION="$${APP_VERSION:-$$(git rev-parse HEAD)}" docker compose --profile observe build api web mcp-demo observe
 
 precheck:
 	python3 apitest/security_precheck.py

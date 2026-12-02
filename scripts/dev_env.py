@@ -42,6 +42,7 @@ values = dict(
     CHAT_API_KEY=secrets.token_hex(16), CHAT_MODEL='fixture-chat', QDRANT_URL='http://qdrant:6333',
     CHUNK_AUTO_MAX_CHARS='800', CHUNK_AUTO_OVERLAP='80', VECTOR_SCORE_THRESHOLD='0.25',
     RRF_K='60', ASK_TOP_K='4', MCP_AUTH_TOKEN=secrets.token_hex(24),
+    OPS_READ_TOKEN=secrets.token_hex(32),
     MCP_ENCRYPTION_KEY=secrets.token_hex(32), MCP_ALLOWED_BASE_URLS='http://mcp-demo:8090',
     MCP_MAX_ROUNDS='3', MCP_MAX_CALLS_PER_TURN='6', MCP_MAX_CALLS_PER_CONVERSATION='30',
     RABBITMQ_USER='campusclaw', RABBITMQ_PASSWORD=secrets.token_hex(24),

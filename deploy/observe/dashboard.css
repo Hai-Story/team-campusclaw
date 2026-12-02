@@ -1,0 +1,14 @@
+:root { color-scheme: light; font: 16px system-ui, sans-serif; background: #eef3f8; color: #14253c; }
+body { margin: 0; }
+main { max-width: 66rem; margin: auto; padding: 1.75rem 1rem 3rem; }
+header, .legend { display: flex; flex-wrap: wrap; align-items: center; gap: 1rem; }
+header { justify-content: space-between; margin-bottom: 1rem; }
+h1, h2, h3, p { margin: 0 0 .6rem; }
+section { border: 1px solid #c7d3e2; padding: 1rem; margin-bottom: .85rem; background: white; border-radius: .7rem; }
+select { min-height: 44px; font: inherit; }
+.columns { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: 1.25rem; }
+svg { width: 100%; display: block; }
+svg text { fill: #485d78; font-size: 18px; }
+.legend { font-size: .88rem; gap: .5rem 1rem; }
+.legend .key { display: inline-block; width: .7rem; height: .7rem; margin-inline-end: .35rem; border-radius: 50%; }
+#notices li { margin: .5rem 0; }

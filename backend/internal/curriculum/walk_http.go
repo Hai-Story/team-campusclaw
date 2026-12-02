@@ -3,6 +3,7 @@ package curriculum
 import (
 	"campusclaw/backend/internal/auth"
 	"campusclaw/backend/internal/grading"
+	"campusclaw/backend/internal/observability"
 	"campusclaw/backend/internal/tutor"
 	"context"
 	"encoding/json"
@@ -170,6 +171,7 @@ func (s *Service) WalkTurnHTTP(w http.ResponseWriter, r *http.Request) {
 			defer cancel()
 			_ = s.Store.FailWalkTurn(ctx, run, status)
 		}
+		observability.Outcome(r.Context(), status)
 		b, _ := json.Marshal(map[string]any{"time": time.Now().UTC().Format(time.RFC3339Nano), "level": "info", "module": "curriculum", "action": "walk.generate", "actor_id": u.ID, "skill_id": WalkVersion, "model": s.ModelName, "duration_ms": time.Since(start).Milliseconds(), "hit_count": 0, "usage": usage, "status": status})
 		curriculumLog.Print(string(b))
 	}()
