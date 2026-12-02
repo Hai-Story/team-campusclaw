@@ -25,7 +25,7 @@ func Migrate(db *sql.DB) error {
 	if _, err = conn.ExecContext(contextBackground(), `CREATE TABLE IF NOT EXISTS grade_migrations(version VARCHAR(64) PRIMARY KEY,applied_at DATETIME(6) NOT NULL DEFAULT CURRENT_TIMESTAMP(6))`); err != nil {
 		return err
 	}
-	for _, version := range []string{"001_async_grading", "002_teacher_review", "003_unified_subjects", "004_error_tags", "005_nine_subjects"} {
+	for _, version := range []string{"001_async_grading", "002_teacher_review", "003_unified_subjects", "004_error_tags", "005_nine_subjects", "006_assignment_subject_index"} {
 		var count int
 		if err = conn.QueryRowContext(contextBackground(), "SELECT COUNT(*) FROM grade_migrations WHERE version=?", version).Scan(&count); err != nil {
 			return err
@@ -61,12 +61,22 @@ func Migrate(db *sql.DB) error {
 				}
 			}
 		}
+		// MySQL DDL commits separately. Reconcile an index built before a restart
+		// interrupted the version insert, without touching existing rows.
+		indexPresent := false
+		if version == "006_assignment_subject_index" {
+			if err = conn.QueryRowContext(contextBackground(), `SELECT EXISTS(SELECT 1 FROM information_schema.STATISTICS
+			    WHERE TABLE_SCHEMA=DATABASE() AND TABLE_NAME='grade_assignments'
+			    AND INDEX_NAME='idx_grade_assignment_subject')`).Scan(&indexPresent); err != nil {
+				return err
+			}
+		}
 		data, err := migrations.ReadFile("migrations/" + version + ".sql")
 		if err != nil {
 			return err
 		}
 		for _, query := range strings.Split(string(data), ";") {
-			if strings.TrimSpace(query) == "" {
+			if strings.TrimSpace(query) == "" || indexPresent {
 				continue
 			}
 			if _, err = conn.ExecContext(contextBackground(), query); err != nil {
