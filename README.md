@@ -78,19 +78,31 @@ docker compose exec -T api /app/seed-junior -apply -homework -teacher teacher_a
 
 ## 检查
 
+### 从空目录启动隔离演示
+
+完成检出后执行一条命令，等健康检查完成。演示使用合成账户和本地模型替身，主站演示不消耗模型额度。
+
+```bash
+python3 scripts/dev_env.py --test && docker compose --env-file .env.test --profile test up --build -d --wait --wait-timeout 180
+```
+
+浏览器打开 <http://127.0.0.1:18081>，手机通过部署的同源 HTTPS 入口访问同一响应式页面。先用学生账号登录，打开“提交作业”并提交合成作答，在题目详情查看任务进度；再用另一班学生账号核对资料隔离。会话认证与所有教学请求同源。账户信息读取当前环境的种子配置。发布合成作业后可供学生演示作答，验证命令为 `python3 apitest/run_all.py --case api/delivery/GET.py`。
+
+同机保留原演示栈时，可在第二份检出目录以 `python3 scripts/dev_env.py --test --test-instance demo --test-port 18083` 初始化，启动与测试命令相同，入口改用 18083。部署检查、制品及独立验收证据见[启动复现](reports/boot-reproduce.md)和[构建流程](reports/pipeline.md)。
+
+
 自动回归使用独立的18081与测试数据卷。前端依赖安装后执行：
 
 ```bash
 python3 scripts/dev_env.py --test
-docker compose --env-file .env.test --profile test up --build -d
+docker compose --env-file .env.test --profile test up --build -d --wait --wait-timeout 180
 COMPOSE_ENV_FILES=.env.test make check
-make precheck
 COMPOSE_ENV_FILES=.env.test make check-security
 ```
 
-`make check`依次运行Go检查、前端构建及行为测试、OpenSpec、接口文档一致性、异步回归和资产门禁。接口用例仅接受`.env.test`中的`campusclaw-team-test`、18081及本地网关，停启与故障注入不影响18080的运行数据。
+`make check`依次运行Go检查、前端构建及行为测试、OpenSpec、接口文档一致性和接口回归。`make check-security`独立执行资产、依赖和安全反例。接口用例校验独立测试项目、回环端口和当前目录的本地替身，停启和故障演练与教学运行栈隔离。
 
-注入反例随`make check`运行。`SECURITY_PROVE_RED=1 make check-security`仅运行隔离的合成扫描反例，预期非零；正常入口仍扫描完整资产，红绿结果见[门禁证据](reports/gate-red-green.md)。模型安全实验显式执行`python3 apitest/security_experiments.py --live`，使用隔离数据库和真实模型，结果见[实验记录](reports/sec08-experiment.md)。审计回查与安全修复见[回查验证](reports/audit-recheck.md)、[安全检查](reports/security-fix-log.md)。
+入库的场景与验证入口见[交付验证矩阵](reports/delivery-matrix.md)。`SECURITY_PROVE_RED=1 make check-security`仅运行隔离的合成扫描反例，预期非零；正常入口仍扫描完整资产，红绿结果见[门禁证据](reports/gate-red-green.md)。模型安全实验的历史场景与结果见[实验记录](reports/sec08-experiment.md)。审计回查与安全修复见[回查验证](reports/audit-recheck.md)、[安全检查](reports/security-fix-log.md)。
 
 若本机 npm 镜像站审计请求失败，可仅在检查命令前加 `npm_config_registry=https://registry.npmjs.org`，不修改全局配置。
 

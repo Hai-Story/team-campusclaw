@@ -47,7 +47,7 @@ def run(c):
             pending=pool.submit(req,turn,base);started();assert req(turn,{**base,'client_key':key+'-other'})[0]==409
             c.sql('UPDATE walkthroughs SET lease_until=DATE_SUB(UTC_TIMESTAMP(6),INTERVAL 1 SECOND) WHERE id='+str(wid));v=req(path)[1];assert not v['active'] and v['turns'][-1]['status']=='failed';release();assert 'event: error' in pending.result()[1]
         c.control(hold_walk=True);base={**base,'client_key':key+'-cancel'}
-        connection=http.client.HTTPConnection('127.0.0.1',18081,timeout=5);connection.request('POST',turn,json.dumps(base),{'Content-Type':'application/json','Authorization':'Bearer '+c.token('student')});response=connection.getresponse();assert response.status==200;started();response.close();connection.close()
+        connection=http.client.HTTPConnection('127.0.0.1',c.port,timeout=5);connection.request('POST',turn,json.dumps(base),{'Content-Type':'application/json','Authorization':'Bearer '+c.token('student')});response=connection.getresponse();assert response.status==200;started();response.close();connection.close()
         for _ in range(50):
             if not req(path)[1]['active']:break
             time.sleep(.05)

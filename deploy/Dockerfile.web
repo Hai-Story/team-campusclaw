@@ -7,6 +7,8 @@ COPY frontend/ ./
 RUN npm run build
 
 FROM nginx:1.27-alpine
+ARG APP_VERSION
+LABEL org.opencontainers.image.revision="${APP_VERSION}"
 COPY --from=build /src/dist /usr/share/nginx/html
 COPY deploy/nginx.conf /etc/nginx/templates/default.conf.template
 EXPOSE 80

@@ -86,7 +86,7 @@ def run(c):
         c.control(hold_bank=True)
         with ThreadPoolExecutor(max_workers=1) as pool:
             pending=pool.submit(generate,prefix+'-hold');waitcall();assert generate(prefix+'-parallel')[0]==429;release();code,v=pending.result();assert code==200;drafts.append(v['draft']['id'])
-        c.control(hold_bank=True);conn=http.client.HTTPConnection('127.0.0.1',18081,timeout=5);conn.request('POST','/api/question-drafts/generate',json.dumps({**base,'client_key':prefix+'-cancel'}),{'Content-Type':'application/json','Authorization':'Bearer '+c.token('teacher')});waitcall();conn.close()
+        c.control(hold_bank=True);conn=http.client.HTTPConnection('127.0.0.1',c.port,timeout=5);conn.request('POST','/api/question-drafts/generate',json.dumps({**base,'client_key':prefix+'-cancel'}),{'Content-Type':'application/json','Authorization':'Bearer '+c.token('teacher')});waitcall();conn.close()
         for _ in range(40):
             if gate()['cancelled']>0:break
             time.sleep(.05)

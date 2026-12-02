@@ -98,7 +98,7 @@ def run(c):
         with ThreadPoolExecutor(max_workers=1) as pool:
             pending=pool.submit(req,'/api/knowledge-graph/drafts/generate',{**base,'client_key':prefix+'-held'});wait_call();assert req('/api/knowledge-graph/drafts/generate',{**base,'client_key':prefix+'-parallel'})[0]==429;release();assert pending.result()[0]==200
         c.control(hold_graph=True,graph_response=fixture)
-        connection=http.client.HTTPConnection('127.0.0.1',18081,timeout=5);connection.request('POST','/api/knowledge-graph/drafts/generate',json.dumps({**base,'client_key':prefix+'-cancel'}),{'Content-Type':'application/json','Authorization':'Bearer '+c.token('teacher')});wait_call();connection.close()
+        connection=http.client.HTTPConnection('127.0.0.1',c.port,timeout=5);connection.request('POST','/api/knowledge-graph/drafts/generate',json.dumps({**base,'client_key':prefix+'-cancel'}),{'Content-Type':'application/json','Authorization':'Bearer '+c.token('teacher')});wait_call();connection.close()
         for _ in range(40):
             if gate()['cancelled']>0:break
             time.sleep(.05)

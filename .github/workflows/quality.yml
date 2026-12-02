@@ -1,0 +1,64 @@
+name: Quality and images
+on: [push, pull_request, merge_group]
+
+defaults:
+  run:
+    shell: bash
+
+permissions:
+  contents: read
+
+concurrency:
+  group: quality-${{ github.event_name }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  quality-and-images:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 50
+    env:
+      APP_VERSION: ${{ github.sha }}
+      COMPOSE_ENV_FILES: .env.test
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24.21.0
+          cache: npm
+          cache-dependency-path: frontend/package-lock.json
+      - run: npm install -g @fission-ai/openspec@1.13.0
+      - run: npm --prefix frontend ci
+      - name: Start isolated fixtures
+        run: |
+          python3 scripts/dev_env.py --test
+          docker compose --profile test up --build -d --wait --wait-timeout 180
+      - run: make check
+      - run: make check-security
+      - name: Build and verify versioned images
+        run: |
+          make image
+          mkdir -p output/ci
+          for service in api web mcp; do
+            image="campusclaw-team-$service:$APP_VERSION"
+            revision=$(docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' "$image")
+            test "$revision" = "$GITHUB_SHA"
+            docker image inspect -f '{{json .Id}} {{json .RepoTags}} {{json .Config.Labels}}' "$image"
+          done | tee output/ci/images.txt
+          docker save "campusclaw-team-api:$APP_VERSION" "campusclaw-team-web:$APP_VERSION" "campusclaw-team-mcp:$APP_VERSION" | gzip > output/ci/images.tar.gz
+          cd output/ci
+          sha256sum images.tar.gz > images.tar.gz.sha256
+      - uses: actions/upload-artifact@v4
+        with:
+          name: campusclaw-${{ github.sha }}
+          path: output/ci/
+          retention-days: 7
+          if-no-files-found: error
+      - name: Stop isolated fixtures
+        if: always()
+        run: |
+          if test -f .env.test; then
+            docker compose --profile test down -v
+          fi

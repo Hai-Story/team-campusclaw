@@ -1,6 +1,6 @@
 """Isolated API fixtures and administration; never operates against a production target."""
 from pathlib import Path
-import atexit,json,os,select,subprocess,threading,time,urllib.request,urllib.error,uuid
+import atexit,json,os,re,select,subprocess,threading,time,urllib.request,urllib.error,uuid
 
 ROOT=Path(__file__).resolve().parents[1]
 
@@ -8,13 +8,30 @@ class Context:
     def __init__(self):
         self.env_file=ROOT/os.environ.get('CAMPUSCLAW_ENV_FILE','.env.test')
         self.env=dict(line.split('=',1) for line in self.env_file.read_text().splitlines() if line and not line.startswith('#') and '=' in line)
-        if self.env.get('COMPOSE_PROJECT_NAME')!='campusclaw-team-test' or self.env.get('CHAT_BASE_URL')!='http://gateway:8089/v1' or self.env.get('WEB_PORT')!='18081':
+        project = self.env.get('COMPOSE_PROJECT_NAME', '')
+        port = self.env.get('WEB_PORT', '')
+        if (not re.fullmatch(r'campusclaw-team-test(?:-[a-z][a-z0-9-]{0,23})?', project)
+                or self.env.get('CHAT_BASE_URL') != 'http://gateway:8089/v1'
+                or not port.isdecimal() or not 18081 <= int(port) <= 18999):
             raise RuntimeError('仅允许在dev_env.py建立的隔离验证环境运行')
-        self.base='http://127.0.0.1:'+self.env['WEB_PORT'];self.tokens={};self.assignments=[];self.run_id=uuid.uuid4().hex[:12]
+        self.port = int(port)
+        gateway = self.compose('ps', '-q', 'gateway')
+        label = '{{index .Config.Labels "com.docker.compose.project.working_dir"}}'
+        if not gateway or subprocess.check_output(
+            ['docker', 'inspect', '-f', label, gateway], text=True, timeout=10
+        ).strip() != str(ROOT):
+            raise RuntimeError('本目录的隔离模型替身未启动')
+        if self.compose('port', 'web', '80') != '127.0.0.1:' + port:
+            raise RuntimeError('本目录的测试 Web 端口与配置不符')
+        self.base='http://127.0.0.1:'+port;self.tokens={};self.assignments=[];self.run_id=uuid.uuid4().hex[:12]
         self._sql_channels={};self._sql_lock=threading.Lock();atexit.register(self.close_sql)
+    def compose_command(self, *args):
+        return ['docker', 'compose', '--env-file', str(self.env_file),
+                '-p', self.env['COMPOSE_PROJECT_NAME'], *args]
+
     def compose(self,*args,input=None):
         if args and (args[0]=='down' or args[0] in ('stop','restart','start','up') and 'db' in args):self.close_sql()
-        result=subprocess.run(['docker','compose','--env-file',str(self.env_file),*args],input=input,capture_output=True,text=True,cwd=ROOT,timeout=180)
+        result=subprocess.run(self.compose_command(*args),input=input,capture_output=True,text=True,cwd=ROOT,timeout=180)
         if result.returncode:
             detail=result.stderr[-1200:]
             for key,value in self.env.items():
@@ -28,7 +45,7 @@ class Context:
         with self._sql_lock:
             p=self._sql_channels.get(key)
             if p is None or p.poll() is not None:
-                p=subprocess.Popen(['docker','compose','--env-file',str(self.env_file),'exec','-T','db','sh'],stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,cwd=ROOT,bufsize=0)
+                p=subprocess.Popen(self.compose_command('exec','-T','db','sh'),stdin=subprocess.PIPE,stdout=subprocess.PIPE,stderr=subprocess.STDOUT,cwd=ROOT,bufsize=0)
                 self._sql_channels[key]=p
         marker='SQL_END_'+uuid.uuid4().hex
         while marker in query:marker='SQL_END_'+uuid.uuid4().hex
