@@ -1,6 +1,6 @@
 # 权限复现
 
-> 来源记录：以下 2026-11-05 内容随 `codex/homework-teacher-review@df755cc` 交接导入，保留原受测提交与执行范围，不代表张海峰本次独立复测。2026-11-07 的集成与独立复测结果见 [review-01.md 的追加记录](review-01.md#2026-11-07-张海峰集成与独立复测)。
+> [2026-11-07 独立复测](review-01.md#2026-11-07-集成与独立复测)
 
 日期：2026-11-05。受测HEAD：`ba61ce5f639fa45f40e566be171e26b67bc42847`，含本次回归与记录更改；隔离合成环境。
 
@@ -28,3 +28,11 @@ make precheck
 日期：2026-11-16。HEAD `c0d35f0004f60a3a6ec7cac6827dc15061e9ba1a` 加本地工作树；源码及测试指纹 `92ad079a3cad936a48a28b19ee96acec52ffa1cfaee5d4a2defa9cdc7a2a4197`。未创建提交或推送。
 
 `make precheck`退出0，原SEC-01至04及07复放通过；本轮持久审计、注入反例及真实SEC-08见[安全检查](security-fix-log.md)、[审计回查](audit-recheck.md)与[模型实验](sec08-experiment.md)。教师只查本班审计，学生403，跨班详情与不存在同形404；无业务数据变化。历史记录保留原受测范围，本段为本轮当前结果。
+
+## 2026-11-23 交付回归
+
+- 手段与对象：隔离 A/B 班跑 `python3 apitest/run_all.py --case api/delivery/GET.py`、窄屏浏览器走查与 `make check-security`。另用 `python3 apitest/observe_delivery.py` 核对内部采样边界。
+- 判据：本班材料可读。另一班看到的单资源响应与不存在同形 404，通用检索无命中。学生写教师资源时 403，数据库前后相同。教学入口和缺少运维凭据均无聚合指标。
+- 结果：各入口退出 0。跨班详情 404 同形，通用检索空，SEC-03/04 比较数据一致，教学入口与无凭据的内部采样均返回 404。见[启动复现](boot-reproduce.md)及[面板记录](observe-alert.md)。
+
+2026-12-02 专项验收沿用上述权限实测。[本地验收范围](delivery-matrix.md#2026-12-02-本地验收)

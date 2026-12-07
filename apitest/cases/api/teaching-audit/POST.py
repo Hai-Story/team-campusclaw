@@ -40,7 +40,7 @@ def run(c):
         c.control(omit_stream_usage=True);_,stream,a=turn('审计验证 '+prefix);assert 'event: done' in stream and a['usage']['reported'] is False and a['usage']['missing_calls']==1 and a['usage']['complete'] is False
         c.control(statuses=[503]);_,stream,a=turn('审计验证 '+prefix);assert 'event: error' in stream and a['status']=='failed' and a['call_states']['failed']==1 and a['usage']['reported'] is False
         c.control(delay_ms=3000);code,v=req('/api/conversations',{'agent_id':agents[-1]},who='student');assert code==201;conversations.append(v['id'])
-        conn=http.client.HTTPConnection('127.0.0.1',18081,timeout=10);conn.request('POST',f'/api/conversations/{v["id"]}/messages',json.dumps({'content':'审计验证 '+prefix}),{'Content-Type':'application/json','Authorization':'Bearer '+c.token('student')});response=conn.getresponse();rid=response.getheader('X-Request-ID');response.read(1)
+        conn=http.client.HTTPConnection('127.0.0.1',c.port,timeout=10);conn.request('POST',f'/api/conversations/{v["id"]}/messages',json.dumps({'content':'审计验证 '+prefix}),{'Content-Type':'application/json','Authorization':'Bearer '+c.token('student')});response=conn.getresponse();rid=response.getheader('X-Request-ID');response.read(1)
         for _ in range(40):
             if c.fixture('/stats')['calls']>0:break
             time.sleep(.05)

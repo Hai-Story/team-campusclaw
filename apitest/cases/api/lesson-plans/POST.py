@@ -76,7 +76,7 @@ def run(c):
             read=req(path)[1];assert any(not x['available'] and x['excerpt']=='' for x in read['citations'])
         finally:c.sql("UPDATE knowledge_chunks SET chunk_text=UNHEX('"+original+"') WHERE id="+str(chunk))
         assert all(x['available'] for x in req(path)[1]['citations'])
-        c.control(hold_lesson=True);before=count();connection=http.client.HTTPConnection('127.0.0.1',18081,timeout=5)
+        c.control(hold_lesson=True);before=count();connection=http.client.HTTPConnection('127.0.0.1',c.port,timeout=5)
         connection.request('POST','/api/lesson-plans/generate',json.dumps({**valid,'client_key':prefix+'cancel'}),{'Content-Type':'application/json','Authorization':'Bearer '+c.token('teacher')});wait_calls();connection.close()
         for _ in range(40):
             if gate('/stats')['cancelled']>0:break

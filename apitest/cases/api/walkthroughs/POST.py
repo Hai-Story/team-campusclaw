@@ -40,14 +40,14 @@ def run(c):
         assert 'score' not in json.dumps(done)
         code,v=create(client_key=key+'-failure');ids.append(v['id']);wid=v['id'];path='/api/walkthroughs/'+str(wid);turn=path+'/turns';base={**base,'client_key':key+'-retry'}
         for settings in [{'walk_raw':'bad json'},{'walk_response':{'response':'最终答案是2','summary':'结果','improvements':['检查']}},{'walk_response':{'response':'检查[999]','summary':'结果','improvements':['检查']}}]:
-            c.control(**settings);code,stream=req(turn,base);assert code==200 and 'event: error' in stream;v=req(path)[1];assert v['stage']=='read' and v['version']==1 and not v['active'];assert v['turns'][0]['status']=='failed'
+            c.control(**settings);code,stream=req(turn,base);assert code==200 and 'event: error' in stream and '最终答案是2' not in stream;v=req(path)[1];assert v['stage']=='read' and v['version']==1 and not v['active'];assert v['turns'][0]['status']=='failed'
         c.control(statuses=[503,200]);assert 'event: done' in req(turn,base)[1] and gate()['calls']==2
         c.control(hold_walk=True);base={**base,'expected_version':2,'client_key':key+'-hold'}
         with ThreadPoolExecutor(max_workers=1) as pool:
             pending=pool.submit(req,turn,base);started();assert req(turn,{**base,'client_key':key+'-other'})[0]==409
             c.sql('UPDATE walkthroughs SET lease_until=DATE_SUB(UTC_TIMESTAMP(6),INTERVAL 1 SECOND) WHERE id='+str(wid));v=req(path)[1];assert not v['active'] and v['turns'][-1]['status']=='failed';release();assert 'event: error' in pending.result()[1]
         c.control(hold_walk=True);base={**base,'client_key':key+'-cancel'}
-        connection=http.client.HTTPConnection('127.0.0.1',18081,timeout=5);connection.request('POST',turn,json.dumps(base),{'Content-Type':'application/json','Authorization':'Bearer '+c.token('student')});response=connection.getresponse();assert response.status==200;started();response.close();connection.close()
+        connection=http.client.HTTPConnection('127.0.0.1',c.port,timeout=5);connection.request('POST',turn,json.dumps(base),{'Content-Type':'application/json','Authorization':'Bearer '+c.token('student')});response=connection.getresponse();assert response.status==200;started();response.close();connection.close()
         for _ in range(50):
             if not req(path)[1]['active']:break
             time.sleep(.05)

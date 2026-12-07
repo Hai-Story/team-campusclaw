@@ -112,6 +112,12 @@ func main() {
 	mux := http.NewServeMux()
 	apidocs.Mount(mux)
 	runtimehttp.Probes(mux, d, cfg.Version, cfg.QdrantURL, strings.Split(os.Getenv("MCP_ALLOWED_BASE_URLS"), ",")[0])
+	if opsToken := os.Getenv("OPS_READ_TOKEN"); opsToken != "" {
+		if err := auditlog.EnsureMetricsIndex(d); err != nil {
+			log.Fatal("运行观测索引初始化失败")
+		}
+		runtimehttp.OpsMetrics(mux, opsToken, &auditlog.Store{DB: d})
+	}
 	securityaudit.Mount(mux, &securityaudit.Service{Store: &auditlog.Store{DB: d}}, func(h http.HandlerFunc) http.HandlerFunc { return dbGuard(authSvc.Middleware(h)) })
 	grading.Mount(mux, &grading.Service{Store: &grading.Store{DB: d}, Model: gradeSettings, Searcher: retrievalSvc.Searcher}, func(h http.HandlerFunc) http.HandlerFunc { return dbGuard(authSvc.Middleware(h)) })
 	curriculumSvc := &curriculum.Service{Store: &curriculum.Store{DB: d}, Searcher: retrievalSvc.Searcher, Generator: &curriculum.ChatGenerator{BaseURL: cfg.ChatBaseURL, APIKey: cfg.ChatAPIKey, Model: cfg.ChatModel}, ModelName: cfg.ChatModel}

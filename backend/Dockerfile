@@ -1,8 +1,8 @@
 # CampusClaw api（Go）镜像
 FROM golang:1.27.4-alpine AS build
 WORKDIR /src
-# 构建环境默认走国内模块代理（可用 --build-arg 覆盖）
-ARG GOPROXY=https://goproxy.cn,direct
+# 构建环境默认走 Go 模块代理（可用 --build-arg 覆盖）
+ARG GOPROXY=https://proxy.golang.org,direct
 ENV GOPROXY=${GOPROXY} GOMAXPROCS=2 GOMEMLIMIT=384MiB
 COPY go.mod go.sum ./
 RUN go mod download
@@ -15,6 +15,8 @@ RUN CGO_ENABLED=0 go build -p 1 -o /out/grade-worker ./cmd/worker && CGO_ENABLED
 RUN CGO_ENABLED=0 go build -p 1 -o /out/seed-junior ./cmd/seed-junior
 
 FROM alpine:3.20
+ARG APP_VERSION
+LABEL org.opencontainers.image.revision="${APP_VERSION}"
 RUN adduser -D -u 10001 appuser
 WORKDIR /app
 COPY --from=build /out/campusclaw-api /app/campusclaw-api

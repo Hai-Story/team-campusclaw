@@ -4,10 +4,12 @@ from pathlib import Path
 from common import Context,ROOT
 
 def main():
-    parser=argparse.ArgumentParser();parser.add_argument('--case',default='');args=parser.parse_args()
+    parser=argparse.ArgumentParser();parser.add_argument('--case',default='');parser.add_argument('--suite', choices=('all','api','security'), default='all');args=parser.parse_args()
     context=Context();results=[]
     try:
-        for path in sorted((Path(__file__).parent/'cases').rglob('*.py')):
+        cases=Path(__file__).parent/'cases'
+        folder=cases if args.suite=='all' else cases/args.suite
+        for path in sorted(folder.rglob('*.py')):
             name=str(path.relative_to(Path(__file__).parent))
             if args.case and args.case not in name:continue
             start=time.monotonic()
@@ -22,6 +24,6 @@ def main():
     if not results:raise SystemExit('没有匹配的用例')
     out=ROOT/'output';out.mkdir(exist_ok=True)
     evidence={'commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),'worktree_changed':bool(subprocess.check_output(['git','status','--porcelain'],cwd=ROOT).strip()),'scope':'隔离MySQL、RabbitMQ与本地网关替身','results':results}
-    (out/('checks-'+(args.case.replace('/','-') or 'all')+'.json')).write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n')
+    (out/('checks-'+(args.case.replace('/','-') or args.suite)+'.json')).write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n')
     return 1 if any(item['status']=='FAIL' for item in results) else 0
 if __name__=='__main__':sys.exit(main())

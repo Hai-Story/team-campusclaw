@@ -4,8 +4,8 @@ import argparse,json,re
 from pathlib import Path
 ROOT=Path(__file__).resolve().parents[1]
 def generate():
- paths={};documented=set()
- for file in (ROOT/'backend').rglob('*.go'):
+ paths={};documented=set();go_files=sorted((ROOT/'backend').rglob('*.go'))
+ for file in go_files:
   if file.name.endswith('_test.go'):continue
   for line in file.read_text().splitlines():
    if '// @api ' not in line:continue
@@ -25,8 +25,11 @@ def generate():
    if v.get('request'):op['requestBody']={'required':True,'content':{v.get('requestMedia','application/json'):{'schema':v['request']}}}
    paths.setdefault(path,{})[method.lower()]=op
  routes=set()
- for file in (ROOT/'backend').rglob('*.go'):
+ for file in go_files:
   if not file.name.endswith('_test.go'):routes.update(re.findall(r'mux.HandleFunc\("(GET|POST|PUT|DELETE) ([^" ]+)"',file.read_text()))
+ # The ops collector has a distinct runtime token. Nginx explicitly returns 404
+ # for this internal route; it is not part of the public Web API contract.
+ routes.discard(('GET','/internal/ops-metrics'))
  routes.update({('GET','/health'),('GET','/live')})
  if routes!=documented:raise SystemExit(f'Route/documentation drift: missing={routes-documented}, extra={documented-routes}')
  schemas=json.loads((ROOT/'scripts/api_schemas.json').read_text());schemas['Error']={'type':'object','required':['error'],'properties':{'error':{'type':'string'}}}
@@ -35,5 +38,5 @@ if __name__=='__main__':
  parser=argparse.ArgumentParser();parser.add_argument('--check',action='store_true');args=parser.parse_args();out=ROOT/'backend/internal/apidocs/static/openapi.json';text=json.dumps(generate(),ensure_ascii=False,indent=2)+'\n'
  if args.check:
   if not out.exists() or out.read_text()!=text:raise SystemExit('OpenAPI is stale: run python3 scripts/generate_openapi.py')
-  print('OpenAPI matches all registered routes and annotations')
+  print('OpenAPI matches all public routes and annotations')
  else:out.write_text(text);print('Generated',len(generate()['paths']),'paths')

@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>CampusClaw 运行观测</title>
+  <link rel="stylesheet" href="/dashboard.css">
+  <script src="/dashboard.js" defer></script>
+</head>
+<body>
+  <main>
+    <header>
+      <div><h1>CampusClaw 运行观测</h1><p id="status" role="status">正在读取采样</p></div>
+      <label>时间范围 <select id="hours"><option value="1">最近 1 小时</option><option value="6">最近 6 小时</option><option value="24">最近 24 小时</option></select></label>
+    </header>
+    <section aria-labelledby="activity"><h2 id="activity">技能调用量</h2><p>每点为最近 5 分钟完成的调用数，含失败和取消。</p><div id="calls"></div></section>
+    <section aria-labelledby="errors"><h2 id="errors">技能错误率</h2><p>失败数 ÷（成功数 + 失败数）。无样本显示为空。</p><div id="failure"></div></section>
+    <section aria-labelledby="runtime"><h2 id="runtime">接口与批改队列</h2>
+      <div class="columns">
+        <div><h3>接口 P95（毫秒）</h3><div id="latency"></div></div>
+        <div><h3>待批改任务数</h3><div id="queue"></div></div>
+      </div>
+    </section>
+    <section id="alerts" aria-labelledby="alerts-title">
+      <h2 id="alerts-title">就绪告警</h2><p>每 15 秒采样。就绪检查连续失败 3 次后，在这里通知值班负责人。</p>
+      <ul id="notices"></ul>
+    </section>
+  </main>
+</body>
+</html>

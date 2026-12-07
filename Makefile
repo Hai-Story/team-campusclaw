@@ -1,4 +1,4 @@
-.PHONY: dev check check-go check-frontend check-security precheck
+.PHONY: dev check check-go check-frontend check-security precheck image
 
 dev:
 	python3 scripts/dev_env.py
@@ -13,14 +13,19 @@ check-frontend:
 	node --experimental-strip-types --test frontend/tests/*.test.mjs
 
 check: check-go check-frontend
-	openspec validate 2026-11-04-async-grading --strict
+	python3 -m unittest discover -s deploy/observe -q
+	openspec validate --changes --strict
 	python3 scripts/generate_openapi.py --check
 	git diff --check
-	python3 apitest/run_all.py
-	$(MAKE) check-security
+	python3 apitest/run_all.py --suite api
 
 check-security:
 	python3 scripts/check_security.py
+	python3 apitest/run_all.py --suite security
+	python3 apitest/security_precheck.py
+
+image:
+	APP_VERSION="$${APP_VERSION:-$$(git rev-parse HEAD)}" docker compose --profile observe build api web mcp-demo observe
 
 precheck:
 	python3 apitest/security_precheck.py
