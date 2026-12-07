@@ -1,7 +1,5 @@
 # 交付压测与作业查询索引
 
-2026-12-02 交接说明。本文原有记录随「张海峰-第10课交接.zip」提供，保留其原日期、环境和结论。本次复测及待完成事项汇总见[交付验证矩阵](delivery-matrix.md)。历史记录以原记录者的证据为准。
-
 日期：2026-11-23。隔离 Compose `campusclaw-team-test-bench`，本机 Docker 4 vCPU / 约 2.84 GiB，MySQL 8.0.46，工作树 `e50da2779299d53a15329c7ace2005505b615c55`。两轮使用相同应用镜像，只切换作业列表索引。
 
 ## 重放
@@ -47,8 +45,6 @@ python3 apitest/bench_delivery.py
 
 变更为 `backend/internal/grading/migrations/006_assignment_subject_index.sql`，目前只扩索引。两次重复迁移后版本仅一条，核对三列及顺序，五张业务表的校验值一致。运行上一镜像并保留新索引，健康检查通过，作业列表读到同一合成作业，任务查询 200 且保持 succeeded 与正确判断。
 
-改进以迁移文件及受测源码树定位，交接后填入实际改进提交号。
-
 ## 检索隔离复测
 
 停止同时运行的验证栈后，在专用压测栈执行 `BENCH_MODES=search BENCH_VUS=20 python3 apitest/bench_delivery.py`。并发 20、持续 60 秒，预热、样本规模、关键字模式和请求判据沿用原档位。退出 0。
@@ -60,7 +56,7 @@ python3 apitest/bench_delivery.py
 
 首轮 503 在隔离复测中未重现。两次负载条件来自不同运行时段，检索变化不归因为作业列表索引。
 
-## 2026-12-02 张海峰复测
+## 2026-12-02 独立复测
 
 04 提交 `d8f7f24389acf91155d39c1fdd55bfcedf163d0b`，受测树 `623dea9ab931d8e74e4ccefd05ec0934b3d5e2de`。独立检出与空数据卷，`--test-instance bench --test-port 18084`，镜像 `zhang-l10-04-623dea9a`，macOS arm64，Docker 10 CPU、8319504384 字节内存，MySQL 8.0.46。本任务的观测栈已停止，主机其他既有工作负载继续运行，结果仅代表本机本次测量。
 

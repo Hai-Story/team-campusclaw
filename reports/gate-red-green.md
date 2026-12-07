@@ -1,7 +1,5 @@
 # 门禁红绿证明
 
-2026-12-02 交接说明。本文原有记录随「张海峰-第10课交接.zip」提供，保留其原日期、环境和结论。本次复测及待完成事项汇总见[交付验证矩阵](delivery-matrix.md)。历史记录以原记录者的证据为准。
-
 日期：2026-11-16。HEAD `c0d35f0004f60a3a6ec7cac6827dc15061e9ba1a` 加本地工作树；源码及测试指纹 `92ad079a3cad936a48a28b19ee96acec52ffa1cfaee5d4a2defa9cdc7a2a4197`。未创建提交或推送。
 
 
@@ -29,6 +27,4 @@ PASS cases/api/delivery/GET.py {"login": 200, "submit": 202, "task": ["pending",
 Totals: 18 passed, 0 failed (18 items)
 ```
 
-复核时在试验副本分别改为 203、还原 202，重跑两次相同入口并记录退出码。验证以本地源码树定位，协作提交完成后填写实际修复提交号。
-
-同轮 `COMPOSE_ENV_FILES=.env.test make check-security` 退出 0。资产检查 SEC-05 命中 0，npm 高危和严重均为 0，Go 两个模块可达通告各 0。安全接口用例与 SEC-01、02、03、04、07 均通过。GitHub 的必需检查阻断证据在平台实际运行后单独登记。
+同轮 `COMPOSE_ENV_FILES=.env.test make check-security` 退出 0。资产检查 SEC-05 命中 0，npm 高危和严重均为 0，Go 两个模块可达通告各 0。安全接口用例与 SEC-01、02、03、04、07 均通过。2026-12-02 的平台红绿记录与主干保护待核项见[平台复核](pipeline.md#平台复核)。

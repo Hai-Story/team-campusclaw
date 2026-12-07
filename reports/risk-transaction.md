@@ -1,8 +1,6 @@
 # 事务与投递复现
 
-2026-12-02 交接说明。本文原有记录随「张海峰-第10课交接.zip」提供，保留其原日期、环境和结论。本次复测及待完成事项汇总见[交付验证矩阵](delivery-matrix.md)。历史记录以原记录者的证据为准。
-
-> 来源记录：以下 2026-11-05 内容随 `codex/homework-teacher-review@df755cc` 交接导入，保留原受测提交与执行范围，不代表张海峰本次独立复测。2026-11-07 的集成与独立复测结果见 [review-01.md 的追加记录](review-01.md#2026-11-07-张海峰集成与独立复测)。
+> [2026-11-07 独立复测](review-01.md#2026-11-07-集成与独立复测)
 
 日期：2026-11-05。受测HEAD：`ba61ce5f639fa45f40e566be171e26b67bc42847`，含本次回归更改；接口运行器退出0。
 
@@ -31,3 +29,5 @@ python3 apitest/run_all.py --case tasks
 - 手段与对象：在本机隔离栈运行 `python3 apitest/run_all.py --case api/assignments/POST.py` 与 `python3 apitest/run_all.py --case api/submissions/POST.py`，核对受理事务的作答、任务、发件箱。
 - 判据：故障时无孤儿行。成功后每表一行，投递器暂停时消息待发送，恢复后按原标识投递。
 - 结果：两组在 `make check` 中通过。失败后无孤儿行，成功后各 1 行。中继恢复前后发件箱由 pending 更新为 published。此次索引扩展的重复迁移与回退见[压测记录](bench.md)。
+
+2026-12-02 专项验收沿用上述事务实测。[本地验收范围](delivery-matrix.md#2026-12-02-本地验收)

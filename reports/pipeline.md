@@ -1,10 +1,8 @@
 # 自动构建与版本追溯
 
-2026-12-02 交接说明。本文原有记录随「张海峰-第10课交接.zip」提供，保留其原日期、环境和结论。本次复测及待完成事项汇总见[交付验证矩阵](delivery-matrix.md)。历史记录以原记录者的证据为准。
-
 工作流 `.github/workflows/quality.yml` 在推送、PR 和合并队列上运行。检出触发提交的完整历史后，创建隔离替身环境，依次执行 `make check`、`make check-security` 和 `make image`。任一命令失败就停止制品步骤。通过的制品用同一次运行的完整 SHA 标记，并校验四个镜像的 OCI revision 后保存镜像及 SHA-256 校验和。
 
-本地从空目录启动与镜像标识的验证见[启动复现](boot-reproduce.md)，功能和安全门禁输出见[红绿记录](gate-red-green.md)。当前工作在本地进行，平台运行编号和主干保护生效证据待平台实际验证。
+本地从空目录启动与镜像标识的验证见[启动复现](boot-reproduce.md)，功能和安全门禁输出见[红绿记录](gate-red-green.md)。
 
 ## 本机构建复核
 
@@ -21,13 +19,23 @@
 
 ## 合并基线复验
 
-2026-11-23，以团队合并提交 `dfbe5a787114` 为基线，重放第 10 课补丁后的受测源码树为 `bff5176320156254d2ddac9c9763e631d0c344a8`。独立检出和空数据卷的 Compose 启动通过；`make check` 通过 25 组 API 用例，`make check-security` 与 `make image` 均退出 0。工作流通过 actionlint 检查。首次镜像构建遇到 npm 下载连接重置，使用原配置重试后完成构建。
+2026-11-23，基线 `dfbe5a787114`，受测源码树 `bff5176320156254d2ddac9c9763e631d0c344a8`。独立检出和空数据卷的 Compose 启动通过；`make check` 通过 25 组 API 用例，`make check-security` 与 `make image` 均退出 0。工作流通过 actionlint 检查。首次镜像构建遇到 npm 下载连接重置，使用原配置重试后完成构建。
 
 四个镜像均带 `local-bff517632015` 的 OCI revision。压缩制品以 SHA-256 `3d82d0f526f9245a82c080add376a2f09230e8e90b29aee4cd9961c5e0b3282c` 校验，经 Docker 导入后逐个复核标签与 revision。此项为本地制品往返验证。
 
 ## 平台复核
 
-合并前由仓库维护者核对[主干保护步骤](../docs/lesson-07/repository-settings.md)。取一次成功运行及一次隔离失败 PR，记录运行编号、触发提交、检查结论和合并状态。对成功运行下载同名制品，在解包后验证：
+2026-12-02，`Quality and images` 由协作分支 `codex/lesson10-delivery-verification` 的推送触发。运行结论和步骤均已通过 GitHub Actions API 核对。
+
+| 运行 | 启动时间（UTC） | 触发提交 | 结果 |
+| --- | --- | --- | --- |
+| [#1 · 46889275587](https://github.com/Hai-Story/team-campusclaw/actions/runs/46889275587) | 13:13:55 | `7db2140` | failure。OpenAPI 一致性检查报过期，`make check` 退出 2。安全门禁和制品步骤均跳过 |
+| [#2 · 46895683391](https://github.com/Hai-Story/team-campusclaw/actions/runs/46895683391) | 13:49:43 | `51d0702` | success。修复 OpenAPI 生成顺序后，两道门禁和镜像验证通过，制品已上传 |
+| [#3 · 46906155018](https://github.com/Hai-Story/team-campusclaw/actions/runs/46906155018) | 14:44:37 | `8da20e8` | success。两道门禁和镜像验证通过，制品已上传 |
+
+2026-12-07 查询 `main` 的 API 返回 `protected=false`。必需检查阻断合并与主干保护生效仍待验证。[核对步骤](../docs/lesson-07/repository-settings.md)
+
+下载成功运行的同名制品后，可用下列命令核对校验和与镜像版本。
 
 ```bash
 sha256sum -c images.tar.gz.sha256
@@ -35,4 +43,4 @@ docker load -i images.tar.gz
 docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' campusclaw-team-api:<提交SHA>
 ```
 
-平台记录应显示提交号、制品标签和标签值相同。正式部署须另走就绪检查、兼容迁移和发布审批。
+镜像标签和 OCI revision 应等于触发提交的完整 SHA。正式部署按就绪、迁移及审批流程执行。

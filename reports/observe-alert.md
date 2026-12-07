@@ -1,7 +1,5 @@
 # 运行观测与告警
 
-2026-12-02 交接说明。本文原有记录随「张海峰-第10课交接.zip」提供，保留其原日期、环境和结论。本次复测及待完成事项汇总见[交付验证矩阵](delivery-matrix.md)。历史记录以原记录者的证据为准。
-
 日期：2026-11-23（北京时间）。隔离 Compose、合成任务与本地模型替身。运行镜像版本 `local-7273fe272f35`。
 
 按 README 启用运维 profile，从运行主机打开 `http://127.0.0.1:19090/`。执行 `python3 apitest/observe_delivery.py`，结束后检查 `docker compose --env-file .env.test logs --no-log-prefix observe`。
@@ -26,9 +24,9 @@
 
 测试入口退出 0。触发和恢复由 Compose 的真实依赖状态驱动。
 
-## 2026-12-02 张海峰复测
+## 2026-12-02 独立复测
 
-执行身份 Hai-Story，macOS arm64，Docker Engine 29.8.0、Compose 5.5.1，Docker 10 CPU、8319504384 字节内存。隔离项目 `campusclaw-team-test-zhang10`，Web 18085、运维入口 19090，合成账户与本地替身，镜像版本 `zhang-l10-03-d00a1118`。
+macOS arm64，Docker Engine 29.8.0、Compose 5.5.1，Docker 10 CPU、8319504384 字节内存。隔离项目 `campusclaw-team-test-zhang10`，Web 18085、运维入口 19090，合成账户与本地替身，镜像版本 `zhang-l10-03-d00a1118`。
 
 03 提交 `c178f96083616d6da896053b2b0399bf9b8563a8`，受测树 `d00a1118b8fe0d03eebcacb4f1d0e99da7b16cc3`。`docker compose --env-file .env.test --profile test --profile observe up --build -d --wait --wait-timeout 180` 退出 0，构建内 Go vet 与 Go 测试通过。`python3 -m unittest discover -s deploy/observe -q && python3 apitest/observe_delivery.py` 退出 0，单元测试 1 项通过。
 
