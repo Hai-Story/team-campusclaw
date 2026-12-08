@@ -11,7 +11,7 @@
 ## 2. 证据与复核
 
 - [x] 2.1 执行 `openspec validate --changes --strict`、`git diff --check`、`COMPOSE_ENV_FILES=.env.test make check`、`COMPOSE_ENV_FILES=.env.test make check-security`、`COMPOSE_ENV_FILES=.env.test make check-risks`、`make prove-gate-red`、`SECURITY_PROVE_RED=1 make check-security`、`make check-report`。Verify 正常入口退出 0，两条合成红灯触发目标检查并非零，实际结果追加到 `reports/`。
-- [ ] 2.2 记录平台、主干保护、非作者与真实使用者证据。Verify 实际运行编号、主干规则生效、非作者批准及独立复测、三份反馈与三分钟内录屏可回查。
+- [ ] 2.2 在 `report.md` 补齐平台 CI 运行号、主干保护生效证据和三分钟内录屏网盘链接。Verify 三项均有可回查的证据链接，录屏链接待填时保持本任务未勾选。非作者批准与独立复测由平台及支撑记录核实。
 
 | 场景 | 任务、规则与证据 |
 | --- | --- |

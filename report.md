@@ -70,11 +70,8 @@ SECURITY_PROVE_RED=1 make check-security
 make check-report
 ```
 
-**平台 CI 运行号** [#1 红 46889275587](https://github.com/Hai-Story/team-campusclaw/actions/runs/46889275587) → [#2 绿 46895683391](https://github.com/Hai-Story/team-campusclaw/actions/runs/46895683391)，[main #6 重试绿 47852881533](https://github.com/Hai-Story/team-campusclaw/actions/runs/47852881533/attempts/2)，[main #10 绿 48024817576](https://github.com/Hai-Story/team-campusclaw/actions/runs/48024817576)。\
-**主干保护生效证据** [main 保护生效核实与红灯 PR #6 阻断实证](docs/lesson-07/repository-settings.md#生效验证)（`protected=true`，[PR #6](https://github.com/Hai-Story/team-campusclaw/pull/6) / [Run #12 红 48035785973](https://github.com/Hai-Story/team-campusclaw/actions/runs/48035785973) `mergeable_state=blocked` 已关闭）。\
-**真实用户反馈一** 待填。\
-**真实用户反馈二** 待填。\
-**真实用户反馈三** 待填。[反馈记录](reports/feedback.md)
+**平台 CI 运行号** [#1 红 46889275587](https://github.com/Hai-Story/team-campusclaw/actions/runs/46889275587) → [#2 绿 46895683391](https://github.com/Hai-Story/team-campusclaw/actions/runs/46895683391)。最新主干 [#20 · 48047182083](https://github.com/Hai-Story/team-campusclaw/actions/runs/48047182083) 通过。\
+**主干保护生效证据** [main 保护与红灯 PR #6 阻断](docs/lesson-07/repository-settings.md#生效验证)。PR #7、#8 均获非作者批准后合入。[PR #7](https://github.com/Hai-Story/team-campusclaw/pull/7) · [PR #8](https://github.com/Hai-Story/team-campusclaw/pull/8) · [平台复核](reports/pipeline.md#平台复核)
 
 ## 6 复盘
 

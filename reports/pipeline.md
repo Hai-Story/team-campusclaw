@@ -25,7 +25,7 @@
 
 ## 平台复核
 
-下列 `Quality and images` 记录由 GitHub Actions API 核对。#1–#4 是第 10 课协作分支推送，#5 是 PR #4，#6 是合并后的主干推送；#7–#8 是第 11 课协作分支推送，#9 是 PR #5，#10 是 PR #5 合并后的主干推送；#11–#12 是临时红灯 PR #6 阻断演练的分支推送与 PR 检查。时间使用 UTC。
+下列 `Quality and images` 记录由 GitHub Actions API 核对。#1–#4 是第 10 课协作分支推送，#5 是 PR #4，#6 是合并后的主干推送；#7–#8 是第 11 课协作分支推送，#9 是 PR #5，#10 是 PR #5 合并后的主干推送；#11–#12 是红灯 PR #6 的阻断演练。#13–#20 是 PR #7 和 PR #8 的分支推送、PR 检查与合并后的主干推送。时间使用 UTC。
 
 | 运行 | 启动时间（UTC） | 事件 HEAD | 结果 |
 | --- | --- | --- | --- |
@@ -42,8 +42,21 @@
 | [#10 · 48024817576](https://github.com/Hai-Story/team-campusclaw/actions/runs/48024817576) | 2026-12-08 08:59:26 | `511b23b` | success。PR #5 合并后的 `main` 推送，两道门禁和镜像验证通过，制品 `campusclaw-511b23b2a1f916bed9f9410c5a5a6956796c6d29` 已上传 |
 | [#11 · 48035775214](https://github.com/Hai-Story/team-campusclaw/actions/runs/48035775214) | 2026-12-08 10:03:47 | `d913312` | failure。临时演练分支 `verify/red-pr-block-proof` 推送，`frontend/tests/grading.test.mjs` 受控断言失败，`make check` 退出 2，安全与制品步骤跳过 |
 | [#12 · 48035785973](https://github.com/Hai-Story/team-campusclaw/actions/runs/48035785973) | 2026-12-08 10:03:51 | `d913312` | failure。临时 [PR #6](https://github.com/Hai-Story/team-campusclaw/pull/6) 阻断演练，`frontend/tests/grading.test.mjs` 第 30 行断言失败，`make check` 退出 2，PR 返回 `mergeable_state=blocked`，已关闭未合并并删除演练分支 |
+| [#13 · 48038102714](https://github.com/Hai-Story/team-campusclaw/actions/runs/48038102714) | 2026-12-08 10:17:08 | `c597bb6` | success。PR #7 初版分支推送 |
+| [#14 · 48038114829](https://github.com/Hai-Story/team-campusclaw/actions/runs/48038114829) | 2026-12-08 10:17:12 | `c597bb6` | success。PR #7 初版检查 |
+| [#15 · 48041001699](https://github.com/Hai-Story/team-campusclaw/actions/runs/48041001699) | 2026-12-08 10:33:55 | `02a409e` | success。PR #7 更新后分支推送 |
+| [#16 · 48041009125](https://github.com/Hai-Story/team-campusclaw/actions/runs/48041009125) | 2026-12-08 10:33:58 | `02a409e` | success。PR #7 更新后检查 |
+| [#17 · 48042885084](https://github.com/Hai-Story/team-campusclaw/actions/runs/48042885084) | 2026-12-08 10:45:03 | `bf7abac` | success。PR #7 合并后的 `main` 推送 |
+| [#18 · 48045367783](https://github.com/Hai-Story/team-campusclaw/actions/runs/48045367783) | 2026-12-08 11:00:13 | `2cb5866` | success。PR #8 分支推送 |
+| [#19 · 48045393864](https://github.com/Hai-Story/team-campusclaw/actions/runs/48045393864) | 2026-12-08 11:00:21 | `2cb5866` | success。PR #8 检查 |
+| [#20 · 48047182083](https://github.com/Hai-Story/team-campusclaw/actions/runs/48047182083) | 2026-12-08 11:10:52 | `e165de2` | success。PR #8 合并后的 `main` 推送 |
 
 2026-12-08 已启用 `main` 分支保护：GitHub API 核实 `protected=true`、必需检查 `quality-and-images`（GitHub Actions）、必需非作者审批数 1、`dismiss_stale_reviews=true`、`enforce_admins=true`、`required_conversation_resolution=true`，且禁止强推与删除；临时红灯 [PR #6](https://github.com/Hai-Story/team-campusclaw/pull/6)（[Run #12](https://github.com/Hai-Story/team-campusclaw/actions/runs/48035785973)）在门禁失败后处于 `mergeable_state=blocked` 并被保护规则阻断，已关闭未合并并删除远端分支。[生效验证](../docs/lesson-07/repository-settings.md#生效验证)
+
+两次合并均发生于 2026-12-08（UTC）。
+
+- PR #7 于 10:44:32 获首条非作者批准，10:45:00 合入 `bf7abac`。第二位非作者于 11:08:32 追加批准。[PR #7](https://github.com/Hai-Story/team-campusclaw/pull/7) · [合并前批准](https://github.com/Hai-Story/team-campusclaw/pull/7#pullrequestreview-6238811659) · [合并后批准](https://github.com/Hai-Story/team-campusclaw/pull/7#pullrequestreview-6239192513)
+- PR #8 于 11:10:40 获非作者批准，11:10:49 合入 `e165de2`。[PR #8](https://github.com/Hai-Story/team-campusclaw/pull/8) · [批准记录](https://github.com/Hai-Story/team-campusclaw/pull/8#pullrequestreview-6239229093)
 
 下载成功运行的同名制品后，可用下列命令核对校验和与镜像版本。
 
