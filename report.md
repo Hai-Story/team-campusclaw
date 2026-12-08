@@ -1,6 +1,6 @@
 # CampusClaw 项目报告
 
-**项目**　CampusClaw 中小学教研智能体\
+**项目**　CampusClaw —— 中小学教研智能体功能扩展\
 **成员与分工**　曾钰杰制定规约与核查规则，见 `openspec/changes/`、`harness/rules/` 与 `reports/review-05.md`。\
 郑靖炫开发容器交付与接口文档生成，见 `.github/workflows/quality.yml`、`scripts/generate_openapi.py` 与 `reports/pipeline.md`。\
 张海峰负责验收与压测，见 `apitest/`、`reports/bench.md` 和三份风险记录。\
