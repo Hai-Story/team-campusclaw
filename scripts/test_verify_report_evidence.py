@@ -60,11 +60,11 @@ GET /api/openapi.json，容器路径 /app/settings.json，Git \x60codex/demo\x60
         self.assertIn(value, result.stderr)
 
     def test_current_references_and_pending_fields_pass(self):
+        """F6-S1: keep the required fields scoped to the final report."""
+        self.assertEqual(PENDING_FIELDS, ("平台 CI 运行号", "主干保护生效证据", "三分钟内录屏网盘链接"))
         result = self.verify()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn(f"待填 {len(PENDING_FIELDS)} 项", result.stdout)
-        for field in PENDING_FIELDS:
-            self.assertIn(field, result.stdout)
+        self.assertIn("待填 3 项 · " + "、".join(PENDING_FIELDS), result.stdout.splitlines())
 
     def test_each_invalid_reference_exits_nonzero(self):
         for content, diagnostic in (
@@ -86,10 +86,16 @@ GET /api/openapi.json，容器路径 /app/settings.json，Git \x60codex/demo\x60
                 self.assert_failure(self.verify(), "reports/negative.md", diagnostic)
 
     def test_required_field_needs_pending_label_or_evidence(self):
-        path = self.root / "report.md"
-        text = path.read_text()
-        self.write("report.md", text.replace("**真实用户反馈三** 待填", "**真实用户反馈三** 稍后"))
-        self.assert_failure(self.verify(), "report.md", "真实用户反馈三 must be marked 待填")
+        """F6-S2: reject missing or invalid recording evidence."""
+        report = (self.root / "report.md").read_text(encoding="utf-8")
+        field = "**三分钟内录屏网盘链接**"
+        for replacement, diagnostic in (
+            ("", "expected one evidence field '三分钟内录屏网盘链接', found 0"),
+            (f"{field} 稍后", "三分钟内录屏网盘链接 must be marked 待填"),
+        ):
+            with self.subTest(replacement=replacement):
+                self.write("report.md", report.replace(f"{field} 待填", replacement))
+                self.assert_failure(self.verify(), "report.md", diagnostic)
 
     def test_historical_mapping_still_checks_target(self):
         name = "reports/review-01.md"
@@ -110,14 +116,22 @@ GET /api/openapi.json，容器路径 /app/settings.json，Git \x60codex/demo\x60
         self.write("README.md", "# 项目\n")
         self.assertEqual(self.verify().returncode, 0)
 
-    def test_ci_evidence_reduces_pending_count(self):
-        path = self.root / "report.md"
-        link = "[CI](https://github.com/example/demo/actions/runs/42)"
-        path.write_text(path.read_text().replace("**平台 CI 运行号** 待填", "**平台 CI 运行号** " + link))
+    def test_recording_evidence_reduces_pending_count(self):
+        """F6-S1: a recording link clears the last pending field."""
+        report = (self.root / "report.md").read_text(encoding="utf-8")
+        report = report.replace("**平台 CI 运行号** 待填",
+                                "**平台 CI 运行号** [CI](https://github.com/example/demo/actions/runs/42)")
+        report = report.replace("**主干保护生效证据** 待填", "**主干保护生效证据** [配置](README.md#检查)")
+        self.write("report.md", report)
         result = self.verify()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("待填 5 项", result.stdout)
-        self.assertNotIn("平台 CI 运行号", result.stdout)
+        self.assertIn("待填 1 项 · 三分钟内录屏网盘链接", result.stdout.splitlines())
+
+        self.write("report.md", report.replace("**三分钟内录屏网盘链接** 待填",
+                                              "**三分钟内录屏网盘链接** [录屏](https://example.com/demo-video)"))
+        result = self.verify()
+        self.assertEqual(result.returncode, 0, result.stderr)
+        self.assertNotIn("待填", result.stdout)
 
     def test_review_copy_drift_fails(self):
         for name in REVIEW_COPIES:

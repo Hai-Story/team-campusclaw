@@ -18,8 +18,7 @@ REVIEW_SOURCE = "harness/rules/08-review.md"
 REVIEW_COPIES = ("AGENTS.md", ".cursor/rules/campusclaw-review.mdc", "report.md")
 TABLE_HEADER = "| 核查类 | 核查问题 | 检查手段与判据 |"
 REVIEW_CLASSES = ("接口入口", "业务逻辑", "数据库操作", "公共函数", "错误处理", "安全与隐私", "性能")
-PENDING_FIELDS = ("平台 CI 运行号", "主干保护生效证据", "真实用户反馈一", "真实用户反馈二",
-                  "真实用户反馈三", "三分钟内录屏网盘链接")
+PENDING_FIELDS = ("平台 CI 运行号", "主干保护生效证据", "三分钟内录屏网盘链接")
 HISTORICAL_REFERENCES = {
     "reports/review-01.md": {
         "../independent-retest.py": ("#独立复测手段对象判据结果",),
