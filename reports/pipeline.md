@@ -25,7 +25,7 @@
 
 ## 平台复核
 
-下列 `Quality and images` 记录由 GitHub Actions API 核对。#1–#4 是协作分支推送，#5 是 PR #4，#6 是合并后的主干推送。时间使用 UTC。
+下列 `Quality and images` 记录由 GitHub Actions API 核对。#1–#4 是第 10 课协作分支推送，#5 是 PR #4，#6 是合并后的主干推送；#7–#8 是第 11 课协作分支推送，#9 是 PR #5，#10 是 PR #5 合并后的主干推送；#11–#12 是临时红灯 PR #6 阻断演练的分支推送与 PR 检查。时间使用 UTC。
 
 | 运行 | 启动时间（UTC） | 事件 HEAD | 结果 |
 | --- | --- | --- | --- |
@@ -36,8 +36,14 @@
 | [#5 · 47850915194](https://github.com/Hai-Story/team-campusclaw/actions/runs/47850915194) | 2026-12-07 15:11:10 | `269b7ba` | success。PR #4 两道门禁和镜像验证通过，制品已上传 |
 | [#6 · 47852881533 · attempt 1](https://github.com/Hai-Story/team-campusclaw/actions/runs/47852881533/attempts/1) | 2026-12-07 15:20:37 | `f98b16c` | failure。`apitest/cases/api/learning-diagnosis/explanation/POST.py` 第 23 行断言失败，`make check` 退出 2，安全与制品步骤跳过 |
 | [#6 · 47852881533 · attempt 2](https://github.com/Hai-Story/team-campusclaw/actions/runs/47852881533/attempts/2) | 2026-12-07 15:32:50 | `f98b16c` | success。原用例通过，安全与镜像校验通过，制品已上传 |
+| [#7 · 48002989831](https://github.com/Hai-Story/team-campusclaw/actions/runs/48002989831) | 2026-12-08 06:31:55 | `869ef0b` | success。两道门禁和镜像验证通过，制品已上传 |
+| [#8 · 48020634812](https://github.com/Hai-Story/team-campusclaw/actions/runs/48020634812) | 2026-12-08 08:33:00 | `0731b76` | success。覆盖率、查询计划、风险与报告门禁及镜像验证通过，制品已上传 |
+| [#9 · 48023766481](https://github.com/Hai-Story/team-campusclaw/actions/runs/48023766481) | 2026-12-08 08:52:41 | `0731b76` | success。PR #5 两道门禁和镜像验证通过，制品 `campusclaw-72582f587c3908a95ed2c4fbbe67f48964458fb5` 已上传 |
+| [#10 · 48024817576](https://github.com/Hai-Story/team-campusclaw/actions/runs/48024817576) | 2026-12-08 08:59:26 | `511b23b` | success。PR #5 合并后的 `main` 推送，两道门禁和镜像验证通过，制品 `campusclaw-511b23b2a1f916bed9f9410c5a5a6956796c6d29` 已上传 |
+| [#11 · 48035775214](https://github.com/Hai-Story/team-campusclaw/actions/runs/48035775214) | 2026-12-08 10:03:47 | `d913312` | failure。临时演练分支 `verify/red-pr-block-proof` 推送，`frontend/tests/grading.test.mjs` 受控断言失败，`make check` 退出 2，安全与制品步骤跳过 |
+| [#12 · 48035785973](https://github.com/Hai-Story/team-campusclaw/actions/runs/48035785973) | 2026-12-08 10:03:51 | `d913312` | failure。临时 [PR #6](https://github.com/Hai-Story/team-campusclaw/pull/6) 阻断演练，`frontend/tests/grading.test.mjs` 第 30 行断言失败，`make check` 退出 2，PR 返回 `mergeable_state=blocked`，已关闭未合并并删除演练分支 |
 
-2026-12-08 查询 `main` 的 API 返回 `protected=false`。必需检查阻断合并与主干保护生效仍待验证。[核对步骤](../docs/lesson-07/repository-settings.md)
+2026-12-08 已启用 `main` 分支保护：GitHub API 核实 `protected=true`、必需检查 `quality-and-images`（GitHub Actions）、必需非作者审批数 1、`dismiss_stale_reviews=true`、`enforce_admins=true`、`required_conversation_resolution=true`，且禁止强推与删除；临时红灯 [PR #6](https://github.com/Hai-Story/team-campusclaw/pull/6)（[Run #12](https://github.com/Hai-Story/team-campusclaw/actions/runs/48035785973)）在门禁失败后处于 `mergeable_state=blocked` 并被保护规则阻断，已关闭未合并并删除远端分支。[生效验证](../docs/lesson-07/repository-settings.md#生效验证)
 
 下载成功运行的同名制品后，可用下列命令核对校验和与镜像版本。
 
