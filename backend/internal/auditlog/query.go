@@ -4,6 +4,7 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+	"fmt"
 	"strings"
 	"time"
 )
@@ -15,13 +16,16 @@ type Filter struct {
 	Page, Size                     int
 }
 
+const auditListScopeSQL = `class_id=? AND created_at>=? AND created_at<=? AND id<=?`
+const auditListPageSQL = `SELECT id,payload FROM operation_audit_events WHERE %s ORDER BY id DESC LIMIT ? OFFSET ?`
+
 func (s *Store) List(ctx context.Context, f Filter) ([]Event, int, int64, error) {
 	if f.BeforeID == 0 {
 		if err := s.DB.QueryRowContext(ctx, "SELECT COALESCE(MAX(id),0) FROM operation_audit_events WHERE class_id=?", f.ClassID).Scan(&f.BeforeID); err != nil {
 			return nil, 0, 0, err
 		}
 	}
-	where := "class_id=? AND created_at>=? AND created_at<=? AND id<=?"
+	where := auditListScopeSQL
 	args := []any{f.ClassID, f.From, f.To, f.BeforeID}
 	if f.ActorID > 0 {
 		where += " AND actor_id=?"
@@ -41,7 +45,7 @@ func (s *Store) List(ctx context.Context, f Filter) ([]Event, int, int64, error)
 	if err := s.DB.QueryRowContext(ctx, "SELECT COUNT(*) FROM operation_audit_events WHERE "+where, args...).Scan(&count); err != nil {
 		return nil, 0, 0, err
 	}
-	rows, err := s.DB.QueryContext(ctx, "SELECT id,payload FROM operation_audit_events WHERE "+where+" ORDER BY id DESC LIMIT ? OFFSET ?", append(args, f.Size, (f.Page-1)*f.Size)...)
+	rows, err := s.DB.QueryContext(ctx, fmt.Sprintf(auditListPageSQL, where), append(args, f.Size, (f.Page-1)*f.Size)...)
 	if err != nil {
 		return nil, 0, 0, err
 	}

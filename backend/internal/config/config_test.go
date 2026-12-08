@@ -36,3 +36,43 @@ func TestFullConfiguration(t *testing.T) {
 	}
 	_ = os.Getenv("APP_VERSION")
 }
+
+// F1-S2: each numeric setting rejects invalid values at the configuration boundary.
+func TestRejectNumericSettings(t *testing.T) {
+	for _, test := range []struct{ key, invalid string }{
+		{"APP_VERSION", strings.Repeat("v", 65)},
+		{"MAX_UPLOAD_BYTES", "0"},
+		{"SESSION_TTL_HOURS", "-1"},
+		{"LOGIN_FAIL_LIMIT", "one"},
+		{"LOGIN_FAIL_WINDOW_SECONDS", "0"},
+		{"EMBEDDING_DIM", "0"},
+		{"CHUNK_AUTO_MAX_CHARS", "0"},
+		{"CHUNK_AUTO_OVERLAP", "-1"},
+		{"VECTOR_SCORE_THRESHOLD", "1.01"},
+		{"RRF_K", "0"},
+		{"ASK_TOP_K", "0"},
+	} {
+		t.Run(test.key, func(t *testing.T) {
+			validEnvironment(t)
+			t.Setenv(test.key, test.invalid)
+			if config, err := Load(); config != nil || err == nil || !strings.Contains(err.Error(), test.key) {
+				t.Fatalf("invalid %s did not fail configuration", test.key)
+			}
+		})
+	}
+}
+
+// F1-S2: the parsers use their supplied defaults when the value is absent.
+func TestNumericParserDefaults(t *testing.T) {
+	t.Setenv("MAX_UPLOAD_BYTES", "")
+	size, err := getenvInt64("MAX_UPLOAD_BYTES", 1<<20)
+	if err != nil || size != 1<<20 {
+		t.Fatalf("missing upload size yielded %d, %v", size, err)
+	}
+
+	t.Setenv("VECTOR_SCORE_THRESHOLD", "")
+	cutoff, err := getenvFloat("VECTOR_SCORE_THRESHOLD", 0.35)
+	if err != nil || cutoff != 0.35 {
+		t.Fatalf("missing vector cutoff yielded %g, %v", cutoff, err)
+	}
+}

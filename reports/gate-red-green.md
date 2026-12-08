@@ -28,3 +28,73 @@ Totals: 18 passed, 0 failed (18 items)
 ```
 
 同轮 `COMPOSE_ENV_FILES=.env.test make check-security` 退出 0。资产检查 SEC-05 命中 0，npm 高危和严重均为 0，Go 两个模块可达通告各 0。安全接口用例与 SEC-01、02、03、04、07 均通过。2026-12-02 的平台红绿记录与主干保护待核项见[平台复核](pipeline.md#平台复核)。
+
+## 2026-12-02 第 11 课功能红灯
+
+在第 10 课基线树 `516e1866841272ff6209bca83adada6badc54af6` 之上的第 11 课工作树运行 `make prove-gate-red`。初跑 npm 两个配置来源重名，基准阶段退出 2，判为 `UNEXPECTED_ERROR`。改用副本内各自独立的配置路径后重跑。
+
+```text
+BASELINE_GREEN check-frontend gate_exit=0
+EXPECTED_RED frontend/tests/grading.test.mjs:30 actual=false expected=true gate_exit=2
+```
+
+外层 make 退出 2，证明脚本退出 1。复核原断言文件字节一致，临时副本已清理。绿轮范围为现有前端构建与行为用例。
+
+## 2026-12-02 第 11 课本地验证
+
+在第 10 课基线树 `516e1866841272ff6209bca83adada6badc54af6` 的独立副本复测第 11 课增量。接口使用独立 Compose、MySQL、RabbitMQ 和本地模型替身。依赖不可达时，门禁按错误退出，三查分别报告依赖失败。下表为专用栈的实测。
+
+| 命令 | 实际退出 | 观察结果 |
+| --- | --- | --- |
+| `openspec validate --changes --strict` | 0 | 19 项变更通过 |
+| `COMPOSE_ENV_FILES=.env.test make check` | 0 | Go、前端 12 组用例、OpenSpec、OpenAPI、运行观测、26 组 API 回归均通过 |
+| `COMPOSE_ENV_FILES=.env.test make check-security` | 0 | SEC-05 命中 0，npm 通告 0，Go 两个模块可达通告均为 0。安全接口及 SEC-01–04、SEC-07 均通过 |
+| `COMPOSE_ENV_FILES=.env.test make check-risks` | 0 | 并发、事务、权限三项分别输出 `PASS` |
+| `make prove-gate-red` | 2（预期） | 基准前端门禁退出 0，变异后第 30 行断言实际失败，输出 `EXPECTED_RED` |
+| `SECURITY_PROVE_RED=1 make check-security` | 2（预期） | 临时合成样本令扫描器实际退出 1，输出 `gate=RED` |
+| `make check-report` | 0 | 引用和三处核查表通过，5 组反例测试通过，另列 6 个待填字段 |
+| `git diff --check` | 0 | 工作区相对暂存基线的空白检查通过 |
+
+两条红灯执行前后的工作树指纹相同，临时副本均已清理。覆盖率首轮因 `config` 为 83.62%、`runtimehttp` 为 65.36% 退出 2。补配置缺省解析、HTTP 状态和审计依赖失败断言后，`make check-coverage` 退出 0。下限保持 93%、85%、95%、100%、70%，按 `chunking`、`config`、`observability`、`subjects`、`runtimehttp` 顺序实测 98.80%、85.34%、100.00%、100.00%、70.59%。
+
+## 2026-12-08 主干重放复验
+
+基线 `f98b16c`，独立空卷 Compose，macOS 上的 Linux ARM64 容器，Docker 29.8.0、MySQL 8.0.46、本地模型替身。按下表验证第 11 课完整增量。
+
+| 命令 | 退出 | 实测 |
+| --- | ---: | --- |
+| `openspec validate --changes --strict`、`git diff --check` | 0 | 19 项变更，差异检查通过 |
+| `COMPOSE_ENV_FILES=.env.test make check` | 0 | 五包覆盖率达标，前端 12 组、观测单测、OpenAPI、26 组 API 回归及证据检查通过 |
+| `COMPOSE_ENV_FILES=.env.test make check-security` | 0 | SEC-05 命中 0，npm 通告 0，两个 Go 模块可达通告 0。安全用例与 SEC-01–04、SEC-07 通过 |
+| `COMPOSE_ENV_FILES=.env.test make check-risks` | 0 | 并发、事务、权限各为 PASS。另隔离 Docker 不可达时报告三项 FAIL，退出 2 |
+| `make prove-gate-red` | 2 | 基准前端门禁退出 0，变异输出 `EXPECTED_RED frontend/tests/grading.test.mjs:30 actual=false expected=true gate_exit=2` |
+| `SECURITY_PROVE_RED=1 make check-security` | 2 | 合成样本使扫描器退出 1，结果为 RED |
+| `make check-report` | 0 | README、报告链接、场景、路径、命令和四处核查表通过，列出 5 个待填项 |
+| `python3 -m unittest discover -s scripts -p 'test_*.py' -v` | 0 | 8 组 Python 测试通过 |
+
+两个红灯各自核对受测仓库文件指纹相同，临时探针目录为空。空、非法、未执行、低于下限的覆盖 profile 被拒。覆盖率实测如下。
+
+| 包 | 下限 | 命中语句 |
+| --- | ---: | ---: |
+| `chunking` | 93% | 82/83（98.80%） |
+| `config` | 85% | 99/116（85.34%） |
+| `observability` | 95% | 78/78（100.00%） |
+| `subjects` | 100% | 12/12（100.00%） |
+| `runtimehttp` | 70% | 108/153（70.59%） |
+
+## 交接批次复验状态
+
+2026-12-08，在全新临时检出以基线提交 `869ef0b788300a358929e752caa2cf41b4dc1bde` 应用补丁（候验树 `47ee16c6b3b4e9599518d993a9032fd077c118bf`），并在 Docker 29.8.0、MySQL 8.0.46 隔离栈（实例 `l11-review`、端口 `18184`、本地模型替身）完成全量复跑。全部门禁命令均按原阈值与原断言通过，任务 `1.5` 与 `2.1` 已勾选，`2.2` 保持待办。
+
+| 命令 | 退出码 | 实测结果 |
+| --- | ---: | --- |
+| `openspec validate --changes --strict` | 0 | 19 项变更全部通过 |
+| `git diff --check` | 0 | 空白与行尾检查通过 |
+| `COMPOSE_ENV_FILES=.env.test make check` | 0 | 五包 Go 覆盖率达标（`chunking` 82/83 98.80%、`config` 99/116 85.34%、`observability` 78/78 100.00%、`subjects` 12/12 100.00%、`runtimehttp` 108/153 70.59%）、前端 12 组用例、报告校验、观测单测、OpenSpec/OpenAPI 与 26 组 API 回归全部通过（题库列表 P95 实测 4.06 ms） |
+| `COMPOSE_ENV_FILES=.env.test make check-security` | 0 | 切换 `npm_config_registry=https://registry.npmjs.org` 绕开镜像站未实现的审计接口后，SEC-05 命中 0、npm 漏洞 0、Go 两模块可达通告 0，安全用例与 SEC-01–04、SEC-07 全绿；执行后已还原 `reports/security-baseline.md` 工作区改动 |
+| `COMPOSE_ENV_FILES=.env.test make check-risks` | 0 | `并发租约/重投`、`作答事务回滚/恢复`、`权限同形404/无写入` 三项均输出 `PASS` |
+| `COMPOSE_ENV_FILES=.env.test python3 apitest/run_all.py --suite api --case api/query-plans/GET.py`（连续两次） | 0 / 0 | 两次均通过；`idx_grade_assignment_subject`（`ref`、24 行）与 `audit_class_time`（`range`、31 行）无 `ALL` 全表扫描，合成记录清理余量为 0 |
+| `make check-report` | 0 | 四处七类核查表一致，报告与引用校验通过，准确列出 5 项待填字段 |
+| `python3 -m unittest discover -s scripts -p 'test_*.py' -v` | 0 | 8 组 Python 单测全部通过 |
+| `make prove-gate-red` | 2 | 基准前端门禁退出 0，变异后第 30 行断言输出 `EXPECTED_RED`（外层退出 2）；`frontend/tests/grading.test.mjs` 校验和前后一致且无残留临时目录 |
+| `SECURITY_PROVE_RED=1 make check-security` | 2 | 合成样本令扫描器退出 1，输出 `gate=RED`（外层退出 2），工作树无污染 |

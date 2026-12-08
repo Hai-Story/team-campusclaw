@@ -98,3 +98,29 @@ func TestHierarchyNoHeadings(t *testing.T) {
 		t.Fatal("无标题也应产出切片")
 	}
 }
+
+// F1-S2: invalid strategy, empty text and prioritized Unicode break points.
+func TestSplitBoundaries(t *testing.T) {
+	if chunks, err := Split("", StrategyAuto, Options{}, 20, 5); err != nil || len(chunks) != 0 {
+		t.Fatalf("empty text: %v, %v", chunks, err)
+	}
+	if chunks, err := Split("正文", "unknown", Options{}, 20, 5); err == nil || chunks != nil {
+		t.Fatalf("unknown strategy: %v, %v", chunks, err)
+	}
+	for _, test := range []struct{ text, first string }{
+		{"甲乙\n\n丙丁\n戊己。庚辛", "甲乙\n\n"},
+		{"甲乙\n丙丁。戊己庚辛壬", "甲乙\n"},
+	} {
+		chunks, err := Split(test.text, StrategyAuto, Options{}, 10, 0)
+		if err != nil || len(chunks) < 2 || chunks[0].Text != test.first || chunks[0].End != runeLen(test.first) {
+			t.Fatalf("break for %q: %v, %v", test.text, chunks, err)
+		}
+	}
+	chunks, err := Split("甲乙丙", StrategyAuto, Options{}, 2, 2)
+	if err != nil || len(chunks) != 2 || chunks[1].Start != 2 || chunks[1].Text != "丙" {
+		t.Fatalf("nonadvancing overlap: %v, %v", chunks, err)
+	}
+	if !IsSpace('\u3000') || IsSpace('字') {
+		t.Fatal("expected Unicode whitespace recognition")
+	}
+}

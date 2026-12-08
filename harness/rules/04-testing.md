@@ -28,3 +28,9 @@
 ## 阶段命令
 
 第7课：`openspec validate 2026-10-28-team-project-kickoff --strict`、`git diff --check`。后续代码阶段需先实施统一门禁 `make check`，包含格式、Go vet/build/test、前端类型与行为、规约/OpenAPI同步、密钥/依赖扫描；真实集成和异机启动单列，缺失门禁不能用文档检查替代。
+
+## 第 11 课回归判据
+
+`make check-coverage` 按真实 Go 语句覆盖率分别检查 `chunking`、`config`、`observability`、`subjects`、`runtimehttp`。覆盖下限只施于这五个纯逻辑包。缺 profile、无语句执行或任一包不足均阻断 `make check`。
+
+作业和审计列表在专用测试库装入有选择性的合成数据，先更新统计，再验证业务 SQL 使用现有复合索引及有界估算。入口为 `python3 apitest/run_all.py --suite api --case api/query-plans/GET.py`。既有安全阈值和 `make check-security` 的完整范围继续生效。

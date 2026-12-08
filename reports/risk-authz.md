@@ -1,3 +1,9 @@
+> **四要素速查**
+>
+> **手段** 复用 SEC-01–04 和审计接口，比较 HTTP 业务响应与数据库前后值。**对象** 跨班和角色边界、拒绝写入及审计故障。**判据** 匿名 401、角色无权 403、跨班与不存在同形 404，拒绝及审计失败无业务写入。**结果** 第 10 课记录为通过，本轮见[入口实跑](#2026-12-02-第-11-课入口实跑)。
+>
+> **现行入口** `COMPOSE_ENV_FILES=.env.test make check-risks`，检查“权限同形404/无写入”摘要，对应 A4-S2 与 F4-S1。SEC-07 继续由 `make check-security` 核查。
+
 # 权限复现
 
 > [2026-11-07 独立复测](review-01.md#2026-11-07-集成与独立复测)
@@ -36,3 +42,13 @@ make precheck
 - 结果：各入口退出 0。跨班详情 404 同形，通用检索空，SEC-03/04 比较数据一致，教学入口与无凭据的内部采样均返回 404。见[启动复现](boot-reproduce.md)及[面板记录](observe-alert.md)。
 
 2026-12-02 专项验收沿用上述权限实测。[本地验收范围](delivery-matrix.md#2026-12-02-本地验收)
+
+## 2026-12-02 第 11 课入口实跑
+
+依赖不可达反例退出 2，权限项报告 Docker 不可达。在专用合成数据栈运行 `COMPOSE_ENV_FILES=.env.test make check-risks`，退出 0，权限项为 `PASS`。SEC-01–04 全绿，审计接口验证 401、403 与同形 404；审计存储故障时业务处理前返回 503，存活探针仍为 200。
+
+## 2026-12-08 主干重放复验
+
+基于 `f98b16c` 的隔离栈运行 `COMPOSE_ENV_FILES=.env.test make check-risks`，退出 0。本项为 `PASS 权限同形404/无写入`。授权预检与审计脚本核对本班读取、同形 404、角色拒绝和故障前后的业务数据。指定不可达 Docker 端点后，本项报告 FAIL，三查入口退出 2。
+
+权限预检注册独立清理回调，删除对话或资料失败时仍执行剩余清理。审计用例在停止消费者前进入恢复范围。单独复跑 `python3 apitest/security_precheck.py --authz-only`、`python3 apitest/security_precheck.py` 和 `python3 apitest/run_all.py --suite api --case api/audit-events/GET.py`，分别通过 4 项、5 项和 1 组。

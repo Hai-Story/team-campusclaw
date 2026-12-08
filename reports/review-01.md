@@ -1,3 +1,11 @@
+> **四要素速查**
+>
+> **手段** 代码自审以及隔离 HTTP、查库和成员独立重放。**对象** 异步提交、当前终评、权限与安全资产。**判据** 拒绝无写入、跨班同形 404，依赖与审计字段通过各自门禁。**结果** 历史独立重放实测 404、403 与 409。原 SEC-06 依赖红项和 SEC-07 日志字段缺口后来复扫通过。[独立复测](#2026-11-07-集成与独立复测) · [红项闭环](security-precheck.md#2026-11-15-修复复测)
+>
+> **历史引用** 旧 `backend/internal/grading/prompts/verdict-v2.txt` 的现行版本为[初判模板](../backend/internal/grading/prompts/verdict-v3.txt)。已移除的 `frontend/README.md` 和 `apitest/README.md` 的启动与检查说明归并在[根 README](../README.md#检查)。历史库外 `../independent-retest.py` 的可核对步骤见本页[独立复测记录](#独立复测手段对象判据结果)。
+>
+> 行文中的 `review_http.go/review_store.go` 指[批改接口](../backend/internal/grading/review_http.go)和[终评存储](../backend/internal/grading/review_store.go)。
+
 # 自查与交叉评审
 
 > [2026-11-07 独立复测](#2026-11-07-集成与独立复测)

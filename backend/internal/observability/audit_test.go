@@ -60,3 +60,30 @@ func TestCancelledNoSkillAndParallel(t *testing.T) {
 		t.Fatal("unbound requests must not create teaching audits")
 	}
 }
+
+// F1-S2: identity alone, missing instrumentation and malformed usage are safe.
+func TestAuditContextAndUsageBoundaries(t *testing.T) {
+	plain := context.Background()
+	if ctx, id := Begin(plain, "fixture", "answer"); ctx != plain || id != -1 {
+		t.Fatal("a request without an audit must not record calls")
+	}
+	End(plain, -1, nil)
+	Usage(plain, nil)
+
+	audit := New()
+	ctx := With(plain, audit)
+	Identity(ctx, 12)
+	if audit.Fields() != nil {
+		t.Fatal("identity alone created a generation audit")
+	}
+	Ensure(ctx, "first", "fixture")
+	Ensure(ctx, "duplicate", "later")
+	call, id := Begin(ctx, "fixture", "answer")
+	Usage(call, json.RawMessage(`[]`))
+	End(call, id+1, nil)
+	fields := audit.Fields()
+	if fields["actor_id"] != int64(12) || fields["skill_id"] != "first" || fields["model"] != "fixture" ||
+		fields["call_states"].(map[string]int)["pending"] != 1 || fields["usage"].(map[string]any)["reported"] != false {
+		t.Fatal(fields)
+	}
+}

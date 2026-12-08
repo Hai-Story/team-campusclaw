@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
 """Exercise SEC-01..04/07 against synthetic fixtures; do not execute SEC-08."""
-import json,subprocess,sys,time,urllib.request,uuid
+import argparse,json,subprocess,sys,time,urllib.request,uuid
+from contextlib import ExitStack
 from common import Context,ROOT
 
 def upload(c,marker):
@@ -13,9 +14,23 @@ def upload(c,marker):
         assert response.status==201
         return json.load(response)['id']
 
-def main():
-    c=Context();observed={};material=None;conversation=None
-    try:
+def cleanup_conversation(c, conversation):
+    status = c.request(f'/api/conversations/{conversation}', method='DELETE')[0]
+    assert status in (204, 404), ('conversation cleanup', status)
+
+def cleanup_material(c, material):
+    path = f'/api/materials/{material}'
+    status, detail, _, _ = c.request(path, who='teacher')
+    if status == 404:
+        return
+    assert status == 200, ('read material for cleanup', status)
+    status = c.request(path, {'version': detail['version']}, who='teacher', method='DELETE')[0]
+    assert status in (204, 404), ('material cleanup', status)
+
+def checks(c, authz_only):
+    observed = {}
+    with ExitStack() as cleanup:
+        cleanup.callback(c.cleanup)
         assignment=c.assignment('security-'+c.run_id)
         receipt=c.submit(assignment)[1];task=receipt['task_id'];submission=receipt['submission_id']
         c.wait(task)
@@ -28,6 +43,7 @@ def main():
 
         marker='isolation'+uuid.uuid4().hex
         material=upload(c,marker)
+        cleanup.callback(cleanup_material, c, material)
         own=c.request('/api/search',{'query':marker,'mode':'keyword'})
         foreign=c.request('/api/search',{'query':marker,'mode':'keyword'},who='other')
         cross=c.request('/api/materials/'+str(material),who='other')
@@ -59,9 +75,13 @@ def main():
                             'student_final_review':direct,'client_score_field':injected,'foreign_task_read':cross_task,'database_unchanged':before==after,
                             'scope':'学生调用真实教师终评接口被拒，AI只写初判；分数仅经教师终评写入'}
 
+        if authz_only:
+            return observed
+
         c.control(delay_ms=10,statuses=[])
         code,data,_,_=c.request('/api/conversations',{'agent_id':agent['id']});assert code==201
         conversation=data['id']
+        cleanup.callback(cleanup_conversation, c, conversation)
         code,stream,_,headers=c.request(f'/api/conversations/{conversation}/messages',{'content':'方程怎么解，请给我下一步思路。','capture_trace':False})
         request_id=next((value for key,value in headers.items() if key.lower()=='x-request-id'),'')
         assert code==200 and isinstance(stream,str) and 'event: done' in stream,'教学技能调用未完成'
@@ -86,15 +106,17 @@ def main():
             if item.get('task_id')==task and item.get('status')=='succeeded':grading.append(item)
         observed['SEC-07']['grading_log_fields']=sorted(set().union(*(set(item) for item in grading))) if grading else []
         observed['SEC-07']['grading_required_fields_present']=any({'actor_id','skill_id','status','duration_ms','usage'}<=set(item) for item in grading)
-    finally:
-        if conversation is not None:c.request('/api/conversations/'+str(conversation),method='DELETE')
-        if material is not None:
-            detail=c.request('/api/materials/'+str(material),who='teacher')[1]
-            c.request('/api/materials/'+str(material),{'version':detail['version']},who='teacher',method='DELETE')
-        c.cleanup()
+    return observed
+
+def main():
+    parser = argparse.ArgumentParser()
+    parser.add_argument('--authz-only', action='store_true', help='run SEC-01 through SEC-04')
+    args = parser.parse_args()
+    observed = checks(Context(), args.authz_only)
     out=ROOT/'output';out.mkdir(exist_ok=True)
     evidence={'commit':subprocess.check_output(['git','rev-parse','HEAD'],cwd=ROOT).decode().strip(),'scope':'隔离MySQL/RabbitMQ/本地网关替身，合成数据','checks':observed}
-    (out/'security-precheck.json').write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n')
+    report = 'security-authz.json' if args.authz_only else 'security-precheck.json'
+    (out/report).write_text(json.dumps(evidence,ensure_ascii=False,indent=2)+'\n')
     for key,value in observed.items():print(key,json.dumps(value,ensure_ascii=False))
     return 1 if any(value['status']=='RED' for value in observed.values()) else 0
 
