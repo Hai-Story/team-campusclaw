@@ -45,3 +45,11 @@ python3 apitest/run_all.py --case tasks
 ## 2026-12-08 主干重放复验
 
 基于 `f98b16c` 的隔离栈运行 `COMPOSE_ENV_FILES=.env.test make check-risks`，退出 0。本项为 `PASS 作答事务回滚/恢复`。事务失败无孤儿行，恢复后三表各 1 行，发件箱状态从 pending 到 published。指定不可达 Docker 端点后，本项报告 FAIL，三查入口退出 2。
+
+## 2026-12-08 异机非作者独立复跑
+
+日期：2026-12-08。环境：全新 ASCII 临时检出、独立空数据卷，macOS 26.6、Apple M5、arm64，Docker 29.7.2、Docker Compose 5.5.1，隔离实例 `zheng-recheck`。受测基线：`bf7abac3c24d886e76f637062b1919e64878c8f2`。
+
+手段：执行 `COMPOSE_ENV_FILES=.env.test make check-risks` 的完整三查入口，并用全量 API 中的受理、任务和发件箱结果复核事务副作用。对象：作答、任务与发件箱同事务受理、故障回滚和中继恢复，对应 F4-S1、A2-S2/S3。判据：失败后无孤儿行，恢复后三表各一行，发件箱由 pending 变为 published。
+
+实际退出：`make check-risks` 为 0。本项输出 `PASS 作答事务回滚/恢复（assignments=0，submissions=0）`；全量运行同时记录事务三表行数为 1/1/1、中继恢复后的发件箱为 published 且尝试 1 次。

@@ -37,3 +37,21 @@ curl --fail http://127.0.0.1:18083/live
 | 本班教师查提交事件 | 请求标识对应 202，操作、时间、身份、对象、结果及技能模型元数据字段齐备 |
 
 验证使用同源 Web 入口。截至 2026-12-02，实体设备和非作者复现仍待补证。[反馈记录](feedback.md) · [就绪和告警实测](observe-alert.md)
+
+## 2026-12-08 异机空目录启动与健康检查复测
+
+日期：2026-12-08。环境：全新纯 ASCII 临时检出、独立空数据卷，macOS 26.6、Apple M5、arm64，Docker 29.7.2、Docker Compose 5.5.1、Node 24.23.0。受测基线：最新 `main` 提交 `bf7abac3c24d886e76f637062b1919e64878c8f2`，已确认其包含指定合入祖先 `511b23b2a1f916bed9f9410c5a5a6956796c6d29`。隔离实例为 `zheng-recheck`，Web 端口 `18186`，使用合成账号、本地模型替身和独立 Compose 项目。
+
+手段：从空目录 `git clone` 后基于 `origin/main` 建验证分支，依次安装前端依赖、生成隔离配置、构建并等待全部服务健康，再请求存活与就绪探针。
+
+```bash
+npm --prefix frontend ci
+python3 scripts/dev_env.py --test --test-instance zheng-recheck --test-port 18186
+COMPOSE_ENV_FILES=.env.test docker compose --env-file .env.test --profile test up --build -d --wait --wait-timeout 180
+curl -sS http://127.0.0.1:18186/live
+curl -sS http://127.0.0.1:18186/health
+```
+
+实际退出：`npm ci`、配置生成和 Compose 启动均为 0；`/live` 与 `/health` 均返回 HTTP 200。应用、Web、MCP、MySQL、RabbitMQ、Qdrant、中继、消费者和网关替身全部健康，镜像 OCI revision 均为受测提交。`/live` 返回 `status=alive`，`/health` 返回 `status=ok`，`storage`、`search`、`tools` 均为 `up`。
+
+初次检出目录包含非 ASCII 字符时，前端注入渲染测试把路径编码后交给 esbuild，构建未能解析该路径并使 `make check` 提前退出；Node 26.8.2 与仓库要求的 Node 24.23.0 均可复现。未修改业务代码、测试或阈值。将同一份全新克隆迁到纯 ASCII 临时路径后，删除测试卷并从空数据卷重新启动，上述启动与探针再次通过，后续完整门禁在该环境执行。
