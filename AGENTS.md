@@ -1,6 +1,6 @@
 # CampusClaw 小组仓库规则
 
-项目：中小学教研智能体功能扩展。开工先读 README.md、对应 change 的 proposal/design/specs/tasks，复述其范围与 Non-goals，再按下表读取规则正文。验证结果归入对应变更的证据文件；异步批改与安全自查使用根目录 reports/ 的固定记录路径。
+项目：CampusClaw —— 中小学教研智能体功能扩展。开工先读 README.md、对应 change 的 proposal/design/specs/tasks，复述其范围与 Non-goals，再按下表读取规则正文。验证结果归入对应变更的证据文件；异步批改与安全自查使用根目录 reports/ 的固定记录路径。
 
 ## 规则加载入口
 
