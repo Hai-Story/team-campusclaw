@@ -19,3 +19,7 @@
 分页数值为新接口的团队规则；来源接口保持原约定，变更时先写 delta。违反时引用对应 Scenario 退回，不通过扩写实现范围处理。
 
 兼容例外E1：本次整合保留auth/materials/retrieval/tutor/mcp已有持久化组织，以维持接口兼容；新增grading模块仍须按边界、服务、存储分层。例外不允许向既有handler继续添加SQL，在对应模块完成持久化迁移后失效。
+
+## 单题与多题作业
+
+普通单题保留原发布、受理、查询和终评契约。试卷子题通过整卷受理，当前逐题终评齐全后汇成正式总分，错题和诊断读取同一逐题结果。用 `python3 apitest/run_all.py --suite api --case api/assignments/POST.py` 和 `python3 apitest/run_all.py --suite api --case api/published-papers/POST.py` 查单题兼容、整卷提交边界、部分终评和改分。

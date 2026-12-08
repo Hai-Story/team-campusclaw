@@ -15,6 +15,11 @@ func contextBackground() context.Context { return context.Background() }
 
 type Store struct{ DB *sql.DB }
 
+const assignmentPageSQL = `SELECT id,class_id,subject,title,question,expected_answer,max_score,created_at
+FROM grade_assignments WHERE class_id=? AND subject=?
+AND NOT EXISTS(SELECT 1 FROM published_paper_questions p WHERE p.assignment_id=grade_assignments.id)
+ORDER BY id DESC LIMIT ? OFFSET ?`
+
 func (s *Store) CreateAssignment(ctx context.Context, classID, actor int64, input AssignmentInput) (Assignment, error) {
 	tx, err := s.DB.BeginTx(ctx, nil)
 	if err != nil {
@@ -46,11 +51,7 @@ func (s *Store) Assignment(ctx context.Context, classID, id int64) (Assignment, 
 	return a, err
 }
 func (s *Store) Assignments(ctx context.Context, classID int64, subject string, page, size int) ([]Assignment, error) {
-	query := `SELECT id,class_id,subject,title,question,expected_answer,max_score,created_at FROM grade_assignments WHERE class_id=? AND subject=? AND NOT EXISTS(SELECT 1 FROM published_paper_questions p WHERE p.assignment_id=grade_assignments.id)`
-	args := []any{classID, subject}
-	query += " ORDER BY id DESC LIMIT ? OFFSET ?"
-	args = append(args, size, int64(page-1)*int64(size))
-	rows, err := s.DB.QueryContext(ctx, query, args...)
+	rows, err := s.DB.QueryContext(ctx, assignmentPageSQL, classID, subject, size, int64(page-1)*int64(size))
 	if err != nil {
 		return nil, err
 	}

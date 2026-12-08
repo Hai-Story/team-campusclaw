@@ -25,15 +25,19 @@
 
 ## 平台复核
 
-2026-12-02，`Quality and images` 由协作分支 `codex/lesson10-delivery-verification` 的推送触发。运行结论和步骤均已通过 GitHub Actions API 核对。
+下列 `Quality and images` 记录由 GitHub Actions API 核对。#1–#4 是协作分支推送，#5 是 PR #4，#6 是合并后的主干推送。时间使用 UTC。
 
-| 运行 | 启动时间（UTC） | 触发提交 | 结果 |
+| 运行 | 启动时间（UTC） | 事件 HEAD | 结果 |
 | --- | --- | --- | --- |
-| [#1 · 46889275587](https://github.com/Hai-Story/team-campusclaw/actions/runs/46889275587) | 13:13:55 | `7db2140` | failure。OpenAPI 一致性检查报过期，`make check` 退出 2。安全门禁和制品步骤均跳过 |
-| [#2 · 46895683391](https://github.com/Hai-Story/team-campusclaw/actions/runs/46895683391) | 13:49:43 | `51d0702` | success。修复 OpenAPI 生成顺序后，两道门禁和镜像验证通过，制品已上传 |
-| [#3 · 46906155018](https://github.com/Hai-Story/team-campusclaw/actions/runs/46906155018) | 14:44:37 | `8da20e8` | success。两道门禁和镜像验证通过，制品已上传 |
+| [#1 · 46889275587](https://github.com/Hai-Story/team-campusclaw/actions/runs/46889275587) | 2026-12-02 13:13:55 | `7db2140` | failure。OpenAPI 一致性检查报过期，`make check` 退出 2。安全门禁和制品步骤均跳过 |
+| [#2 · 46895683391](https://github.com/Hai-Story/team-campusclaw/actions/runs/46895683391) | 2026-12-02 13:49:43 | `51d0702` | success。修复 OpenAPI 生成顺序后，两道门禁和镜像验证通过，制品已上传 |
+| [#3 · 46906155018](https://github.com/Hai-Story/team-campusclaw/actions/runs/46906155018) | 2026-12-02 14:44:37 | `8da20e8` | success。两道门禁和镜像验证通过，制品已上传 |
+| [#4 · 47850768891](https://github.com/Hai-Story/team-campusclaw/actions/runs/47850768891) | 2026-12-07 15:10:29 | `269b7ba` | success。功能、安全和镜像步骤通过，制品已上传 |
+| [#5 · 47850915194](https://github.com/Hai-Story/team-campusclaw/actions/runs/47850915194) | 2026-12-07 15:11:10 | `269b7ba` | success。PR #4 两道门禁和镜像验证通过，制品已上传 |
+| [#6 · 47852881533 · attempt 1](https://github.com/Hai-Story/team-campusclaw/actions/runs/47852881533/attempts/1) | 2026-12-07 15:20:37 | `f98b16c` | failure。`apitest/cases/api/learning-diagnosis/explanation/POST.py` 第 23 行断言失败，`make check` 退出 2，安全与制品步骤跳过 |
+| [#6 · 47852881533 · attempt 2](https://github.com/Hai-Story/team-campusclaw/actions/runs/47852881533/attempts/2) | 2026-12-07 15:32:50 | `f98b16c` | success。原用例通过，安全与镜像校验通过，制品已上传 |
 
-2026-12-07 查询 `main` 的 API 返回 `protected=false`。必需检查阻断合并与主干保护生效仍待验证。[核对步骤](../docs/lesson-07/repository-settings.md)
+2026-12-08 查询 `main` 的 API 返回 `protected=false`。必需检查阻断合并与主干保护生效仍待验证。[核对步骤](../docs/lesson-07/repository-settings.md)
 
 下载成功运行的同名制品后，可用下列命令核对校验和与镜像版本。
 
@@ -43,4 +47,4 @@ docker load -i images.tar.gz
 docker image inspect -f '{{index .Config.Labels "org.opencontainers.image.revision"}}' campusclaw-team-api:<提交SHA>
 ```
 
-镜像标签和 OCI revision 应等于触发提交的完整 SHA。正式部署按就绪、迁移及审批流程执行。
+镜像标签和 OCI revision 应等于工作流的 `GITHUB_SHA`。PR #4 的 #5 制品以合并预览的 `63cbed3e56a3eadca9291626770c71cff8e9f961` 标记。正式部署按就绪、迁移及审批流程执行。

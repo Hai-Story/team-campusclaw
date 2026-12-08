@@ -2,7 +2,7 @@
 
 在现有平台上增量开发，覆盖教师备课、作业批改与学生学习。
 
-[小组仓库](https://github.com/Hai-Story/team-campusclaw) · [扩展规划](docs/project-brief.md)
+[小组仓库](https://github.com/Hai-Story/team-campusclaw) · [扩展规划](docs/project-brief.md) · [项目报告](report.md)
 
 ## 功能
 
