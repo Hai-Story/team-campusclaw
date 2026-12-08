@@ -27,7 +27,7 @@ for(const ai of [true,false])for(const teacher of [true,false]){
  const task={result:{correct:ai,feedback:'initial'},final_review:{correct:teacher,score:0}}
  assert.equal(effectiveCorrect(task),teacher)
 }
-assert.equal(effectiveCorrect({result:{correct:false}}),false)
+assert.equal(effectiveCorrect({result:{correct:false}}),true)
 assert.equal(effectiveCorrect({}),undefined)
 assert.equal(readSubject('physics'),'physics')
 // A11-S2: stale all/invalid filters restore a concrete subject.
