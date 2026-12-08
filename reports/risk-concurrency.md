@@ -43,3 +43,11 @@ python3 apitest/run_all.py --case tasks
 ## 2026-12-08 主干重放复验
 
 基于 `f98b16c` 的隔离栈运行 `COMPOSE_ENV_FILES=.env.test make check-risks`，退出 0。本项为 `PASS 并发租约/重投`。消费者重投保留 1 份结果，过期作业写入被拒。指定不可达 Docker 端点后，本项报告 FAIL，三查入口退出 2。
+
+## 2026-12-08 异机非作者独立复跑
+
+日期：2026-12-08。环境：全新 ASCII 临时检出、独立空数据卷，macOS 26.6、Apple M5、arm64，Docker 29.7.2、Docker Compose 5.5.1，隔离实例 `zheng-recheck`。受测基线：`bf7abac3c24d886e76f637062b1919e64878c8f2`。
+
+手段：执行 `COMPOSE_ENV_FILES=.env.test make check-risks` 的完整三查入口，读取并发子项的真实退出和摘要。对象：租约接管、过期写入 fencing、消费者重投与结果唯一性，对应 F4-S1、A3-S2/S3。判据：过期写被丢弃，接管和重投只保留一份生效结果。
+
+实际退出：`make check-risks` 为 0。本项输出 `PASS 并发租约/重投（tasks=0）`；全量 API 的同组观测为两类接管各 2 次尝试、旧写入被拒、重投后结果数仍为 1。

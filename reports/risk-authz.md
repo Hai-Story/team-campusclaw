@@ -52,3 +52,11 @@ make precheck
 基于 `f98b16c` 的隔离栈运行 `COMPOSE_ENV_FILES=.env.test make check-risks`，退出 0。本项为 `PASS 权限同形404/无写入`。授权预检与审计脚本核对本班读取、同形 404、角色拒绝和故障前后的业务数据。指定不可达 Docker 端点后，本项报告 FAIL，三查入口退出 2。
 
 权限预检注册独立清理回调，删除对话或资料失败时仍执行剩余清理。审计用例在停止消费者前进入恢复范围。单独复跑 `python3 apitest/security_precheck.py --authz-only`、`python3 apitest/security_precheck.py` 和 `python3 apitest/run_all.py --suite api --case api/audit-events/GET.py`，分别通过 4 项、5 项和 1 组。
+
+## 2026-12-08 异机非作者独立复跑
+
+日期：2026-12-08。环境：全新 ASCII 临时检出、独立空数据卷，macOS 26.6、Apple M5、arm64，Docker 29.7.2、Docker Compose 5.5.1，隔离实例 `zheng-recheck`。受测基线：`bf7abac3c24d886e76f637062b1919e64878c8f2`。
+
+手段：执行 `COMPOSE_ENV_FILES=.env.test make check-risks` 的完整三查入口，并随后复跑交付主路径用例；核对 HTTP 业务信号、跨班与不存在响应和数据库副作用。对象：SEC-01–04 的匿名、角色、班级、终评写入和审计失败边界，以及交付主路径，对应 F4-S1、A4-S2。判据：未登录 401、无权 403、跨班和不存在同形 404，拒绝与审计故障均无约定外业务写入。
+
+实际退出：`make check-risks` 为 0，本项输出 `PASS 权限同形404/无写入（SEC-01–04=0，audit-events=0）`。独立主路径用例退出 0，跨班详情 404、跨班检索命中 0；完整安全门禁另实测数据库不变、审计存储故障返回 503 且存活探针保持 200。

@@ -33,3 +33,14 @@ COMPOSE_ENV_FILES=.env.test make check-security
 | 并发、事务与一致性 | 专用栈三查均通过。重投保留 1 份结果，事务故障无孤儿行，拒绝访问无业务写入。 |
 
 非作者批准与至少两项独立复测待确认。新基线实跑见[门禁证据](gate-red-green.md)，平台运行见[流水线](pipeline.md#平台复核)。
+
+## 2026-12-08 非作者独立复测
+
+日期：2026-12-08。环境：全新 ASCII 临时检出、独立空数据卷，macOS 26.6、Apple M5、arm64，Docker 29.7.2、Docker Compose 5.5.1、Node 24.23.0，实例 `zheng-recheck`。受测基线：最新 `main` 提交 `bf7abac3c24d886e76f637062b1919e64878c8f2`。
+
+| 手段 | 对象 | 判据 | 实际退出与结果 |
+| --- | --- | --- | --- |
+| 完整重跑 `COMPOSE_ENV_FILES=.env.test make check-risks` | 并发、事务、权限与审计副作用 | 三项分别 PASS，失败不被其他项掩盖 | 退出 0；并发、事务、权限依次为 `PASS`，分别保留 1 份结果、无孤儿行、同形 404 且无越权写入 |
+| 重跑 `COMPOSE_ENV_FILES=.env.test python3 apitest/run_all.py --case api/delivery/GET.py` | 交付主路径 | 登录、提交、异步完成、跨班隔离与审计均符合约定 | 退出 0；登录 200、提交 202、任务 `pending→running→succeeded`、跨班详情 404、检索命中 0、审计匹配 |
+
+该结果覆盖 F4-S1 与交付主路径，属于独立成员异机非作者复验；自动门禁和本次复跑不代替 GitHub 上的人工 Approve，也不改变本轮三名真实使用者反馈与录屏的待补状态。

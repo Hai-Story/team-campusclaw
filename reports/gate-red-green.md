@@ -98,3 +98,24 @@ EXPECTED_RED frontend/tests/grading.test.mjs:30 actual=false expected=true gate_
 | `python3 -m unittest discover -s scripts -p 'test_*.py' -v` | 0 | 8 组 Python 单测全部通过 |
 | `make prove-gate-red` | 2 | 基准前端门禁退出 0，变异后第 30 行断言输出 `EXPECTED_RED`（外层退出 2）；`frontend/tests/grading.test.mjs` 校验和前后一致且无残留临时目录 |
 | `SECURITY_PROVE_RED=1 make check-security` | 2 | 合成样本令扫描器退出 1，输出 `gate=RED`（外层退出 2），工作树无污染 |
+
+## 2026-12-08 异机完整门禁与双红灯复跑
+
+日期：2026-12-08。环境：全新纯 ASCII 临时检出、独立空数据卷，macOS 26.6、Apple M5、arm64，Docker 29.7.2、Docker Compose 5.5.1，Node 24.23.0；实例 `zheng-recheck`、端口 `18186`、Compose 项目 `campusclaw-team-test-zheng-recheck`。受测基线：最新 `main` 提交 `bf7abac3c24d886e76f637062b1919e64878c8f2`，其历史包含合入提交 `511b23b2a1f916bed9f9410c5a5a6956796c6d29`。手段：从空目录克隆并重建隔离栈，实际执行下表全部门禁；对象：约定、代码、前端、五包覆盖、26 组 API、安全负向、三类风险、主路径和两个独立红灯；判据：正常入口为 0，业务与安全红灯各自非零且前后工作树指纹不变。
+
+下表 Make 入口均在 Node 24.23.0 的 `npm exec --package=node@24` 包装环境中执行，内部命令未替换或放宽。
+
+| 命令 | 实际退出 | 实测观察 |
+| --- | ---: | --- |
+| `openspec validate --changes --strict` | 0 | 19 项变更通过 |
+| `git diff --check` | 0 | 无空白或行尾错误 |
+| `COMPOSE_ENV_FILES=.env.test make check` | 0 | 五包 Go 覆盖率达标，前端 12/12，报告与观测校验通过，OpenAPI 一致，26 组 API 全部通过 |
+| `COMPOSE_ENV_FILES=.env.test make check-security` | 0 | SEC-05 命中 0；npm 五档计数均为 0；两个 Go 模块可达通告均为 0；SEC-01–04、SEC-07 为 GREEN |
+| `COMPOSE_ENV_FILES=.env.test make check-risks` | 0 | 并发、事务、权限三项分别输出 PASS |
+| `COMPOSE_ENV_FILES=.env.test python3 apitest/run_all.py --case api/delivery/GET.py` | 0 | 登录 200、提交 202、任务从 pending 到 succeeded、跨班详情 404、检索命中 0、审计匹配 |
+| `make prove-gate-red` | 2（预期） | 基准退出 0；变异输出 `EXPECTED_RED frontend/tests/grading.test.mjs:30 actual=false expected=true gate_exit=2` |
+| `SECURITY_PROVE_RED=1 make check-security` | 2（预期） | 隔离合成样本使扫描器退出 1，输出 `gate=RED synthetic_fixture=true scanner_exit=1` |
+
+五包实测保持原下限：`chunking` 82/83（98.80%）、`config` 99/116（85.34%）、`observability` 78/78（100.00%）、`subjects` 12/12（100.00%）、`runtimehttp` 108/153（70.59%）。查询计划用例实际命中 `idx_grade_assignment_subject`（`ref`，24 行）与 `audit_class_time`（`range`，31 行），全表扫描为 0。
+
+两个红灯命令执行前后的工作树指纹均为 `a584617c4a2101b2b24db1ae78a6064604b3e39b70604ea04199fdf29c98ee11`，指纹由 HEAD、工作树状态和 Git 二进制差异组成。测试副本及合成样本均已清理；正常安全门禁改写基线统计后已还原 `reports/security-baseline.md`，未产生漏洞结论变化。
