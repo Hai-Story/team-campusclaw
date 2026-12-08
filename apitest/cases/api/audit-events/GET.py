@@ -18,7 +18,9 @@ def run(c):
     assert row['skill_id'] is None and row['model'] is None
     assert c.request('/api/audit-events/'+str(row['id']),who='teacher')[1]['id']==row['id']
     other_id=int(c.sql("SELECT id FROM operation_audit_events WHERE class_id<>"+str(cls)+" AND class_id>0 ORDER BY id DESC LIMIT 1")[0][0])
-    assert c.request('/api/audit-events/'+str(other_id),who='teacher')[:2]==c.request('/api/audit-events/999999999',who='teacher')[:2]
+    cross=c.request('/api/audit-events/'+str(other_id),who='teacher')[:2]
+    missing=c.request('/api/audit-events/999999999',who='teacher')[:2]
+    assert cross[0]==404 and cross==missing
     for q in ['?page=0','?page=1.5','?page_size=-1','?actor_id=x','?skill_id=%0Axxx','?sort=body','?result=no','?page=1&page=2','?from=2000-01-01T00:00:00Z']:
         assert read(q)[0]==400,q
     assert read('?page_size=101')[1]['page_size']==100
@@ -61,10 +63,11 @@ def run(c):
         rid=next(v for k,v in h.items() if k.lower()=='x-request-id');time.sleep(.05)
         stored=c.sql("SELECT result,actor_id FROM operation_audit_events WHERE event_key='http:"+rid+"'")[0];assert stored[0]=='started' and int(stored[1])>0,stored
     finally:c.sql('ALTER TABLE operation_audit_events DROP CHECK audit_finish_failure')
-    c.compose('stop','worker')
-    aid=c.assignment();code,receipt,_,_=c.submit(aid);assert code==202
-    calls=c.fixture('/stats')['calls'];constraint_added=False
+    constraint_added=False
     try:
+        c.compose('stop','worker')
+        aid=c.assignment();code,receipt,_,_=c.submit(aid);assert code==202
+        calls=c.fixture('/stats')['calls']
         c.sql("ALTER TABLE operation_audit_events ADD CONSTRAINT audit_reserve_failure CHECK(event_key NOT LIKE 'grade:"+receipt['task_id']+":%')");constraint_added=True
         c.compose('start','worker');time.sleep(3)
         state=c.sql("SELECT status,attempts FROM grade_tasks WHERE task_id='"+receipt['task_id']+"'")[0]
