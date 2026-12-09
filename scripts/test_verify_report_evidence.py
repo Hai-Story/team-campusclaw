@@ -4,7 +4,13 @@ import tempfile
 import unittest
 from pathlib import Path
 
-from verify_report_evidence import PENDING_FIELDS, REVIEW_CLASSES, REVIEW_COPIES, REVIEW_SOURCE, TABLE_HEADER
+from scripts.verify_report_evidence import (
+    PENDING_FIELDS,
+    REVIEW_CLASSES,
+    REVIEW_COPIES,
+    REVIEW_SOURCE,
+    TABLE_HEADER,
+)
 
 SCRIPT = Path(__file__).with_name("verify_report_evidence.py")
 CHANGE = "2026-12-02-demonstration"
@@ -61,7 +67,7 @@ GET /api/openapi.json，容器路径 /app/settings.json，Git \x60codex/demo\x60
 
     def test_current_references_and_pending_fields_pass(self):
         """F6-S1: keep the required fields scoped to the final report."""
-        self.assertEqual(PENDING_FIELDS, ("平台 CI 运行号", "主干保护生效证据", "三分钟内录屏网盘链接"))
+        self.assertEqual(PENDING_FIELDS, ("平台 CI 运行号", "主干保护生效证据", "演示视频下载地址"))
         result = self.verify()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertIn("待填 3 项 · " + "、".join(PENDING_FIELDS), result.stdout.splitlines())
@@ -88,10 +94,10 @@ GET /api/openapi.json，容器路径 /app/settings.json，Git \x60codex/demo\x60
     def test_required_field_needs_pending_label_or_evidence(self):
         """F6-S2: reject missing or invalid recording evidence."""
         report = (self.root / "report.md").read_text(encoding="utf-8")
-        field = "**三分钟内录屏网盘链接**"
+        field = "**演示视频下载地址**"
         for replacement, diagnostic in (
-            ("", "expected one evidence field '三分钟内录屏网盘链接', found 0"),
-            (f"{field} 稍后", "三分钟内录屏网盘链接 must be marked 待填"),
+            ("", "expected one evidence field '演示视频下载地址', found 0"),
+            (f"{field} 稍后", "演示视频下载地址 must be marked 待填"),
         ):
             with self.subTest(replacement=replacement):
                 self.write("report.md", report.replace(f"{field} 待填", replacement))
@@ -125,10 +131,13 @@ GET /api/openapi.json，容器路径 /app/settings.json，Git \x60codex/demo\x60
         self.write("report.md", report)
         result = self.verify()
         self.assertEqual(result.returncode, 0, result.stderr)
-        self.assertIn("待填 1 项 · 三分钟内录屏网盘链接", result.stdout.splitlines())
+        self.assertIn("待填 1 项 · 演示视频下载地址", result.stdout.splitlines())
 
-        self.write("report.md", report.replace("**三分钟内录屏网盘链接** 待填",
-                                              "**三分钟内录屏网盘链接** [录屏](https://example.com/demo-video)"))
+        self.write("report.md", report.replace(
+            "**演示视频下载地址** 待填",
+            "**演示视频下载地址**：[https://example.com/demo-video]"
+            "(https://example.com/demo-video)（北大网盘）\\",
+        ))
         result = self.verify()
         self.assertEqual(result.returncode, 0, result.stderr)
         self.assertNotIn("待填", result.stdout)
